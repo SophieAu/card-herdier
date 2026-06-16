@@ -27,8 +27,9 @@ export const sendNotificationEmail = async (
     } catch (error) {
         if (wasEmailSentSuccessfully) {
             logger.error("Failed to log notification email but email was sent: ", error);
+        } else {
+            logger.error("Failed to log failed notification email: ", error);
         }
-        logger.error("Failed to log failed notification email: ", error);
     }
 };
 
