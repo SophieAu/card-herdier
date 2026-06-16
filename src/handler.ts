@@ -209,7 +209,7 @@ const sendNotificationEmail = async (
   const EMAIL_SUBJECT = "There are new Pokémon Cards!";
 
   const EMAIL_BODY = (newCards: string) =>
-    `<p>Heya!<p><p>New Pokémon cards have been released:<ul>${newCards}</ul></p>`;
+    `<p>Heya!</p><p>New Pokémon cards have been released:<ul>${newCards}</ul></p>`;
 
   const IMAGE = (imgUrl: string) => ` (<a href=${imgUrl}/high.jpg>image</a>)`;
 
