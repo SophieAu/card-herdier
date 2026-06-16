@@ -239,7 +239,10 @@ const sendNotificationEmail = async (
   try {
     await db.logNotificationEmail({ attemptedAt: new Date(), emailBody: body, success: wasEmailSentSuccessfully })
   } catch (error) {
-    logger.error("Failed to log notification email but email was sent: ", error);
+    if (wasEmailSentSuccessfully) {
+      logger.error(`Failed to log notification email but email was sent: `, error);
+    }
+    logger.error(`Failed to log failed notification email: `, error);
   }
 };
 
