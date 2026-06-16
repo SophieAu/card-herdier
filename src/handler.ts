@@ -211,7 +211,7 @@ const sendNotificationEmail = async (
   const EMAIL_BODY = (newCards: string) =>
     `<p>Heya!</p><p>New Pokémon cards have been released:<ul>${newCards}</ul></p>`;
 
-  const IMAGE = (imgUrl: string) => ` (<a href=${imgUrl}/high.jpg>image</a>)`;
+  const IMAGE = (imgUrl: string) => ` (<a href="${imgUrl}/high.jpg">image</a>)`;
 
   const SAVE_WARNING =
     '<p>Just a heads up that there were some issues updating the database so you might "re-see" some cards tomorrow</p>';
