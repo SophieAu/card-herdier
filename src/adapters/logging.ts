@@ -39,4 +39,6 @@ const warn = (...data: any[]) => {
     logToAxiom('warn', message);
 };
 
-export const logger = { error, info, warn };
+const flush = () => axiom.flush()
+
+export const logger = { error, info, warn, flush };
