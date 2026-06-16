@@ -9,14 +9,14 @@ import {
   notificationEmailLog as notificationEmailLogSchema,
   trackedPokemon as pokemonSchema
 } from "../../drizzle/schema.ts";
+import { env } from "../env.ts";
 import { logger } from "./logging.ts";
 
 export type DBTrackedPokemon = typeof pokemonSchema.$inferSelect;
 export type DBCard = Omit<typeof cardsSchema.$inferInsert, "createdAt">;
 type NotificationEmailLog = typeof notificationEmailLogSchema.$inferInsert
 
-const DATABASE_URL = `postgresql://${Deno.env.get("PGUSER")}:${Deno.env.get("PGPASSWORD")
-  }@${Deno.env.get("PGHOST")}:5432/${Deno.env.get("PGDATABASE")}`;
+const DATABASE_URL = `postgresql://${env.PGUSER}:${env.PGPASSWORD}@${env.PGHOST}:5432/${env.PGDATABASE}`;
 
 // Use pg driver.
 const { Pool } = pg;

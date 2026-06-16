@@ -1,18 +1,18 @@
 // deno-lint-ignore-file no-explicit-any
 /** biome-ignore-all lint/suspicious/noExplicitAny: just passing along the original console log type */
 import { Axiom } from '@axiomhq/js';
+import { env } from "../env.ts";
 
 const AXIOM_DATASET_NAME = "card-herdier"
 
-// biome-ignore lint/style/noNonNullAssertion: we're just praying that this guy is set in the env.
-const axiom = new Axiom({ token: Deno.env.get('AXIOM_TOKEN')! });
+const axiom = new Axiom({ token: env.AXIOM_TOKEN });
 
 const formatMessage = (...data: any[]) => data.map(d =>
     typeof d === 'object' ? JSON.stringify(d) : String(d)
 ).join(' ');
 
 const logToAxiom = (level: "error" | "warn" | "info", message: string) => {
-    if (Deno.env.get("IS_PRODUCTION") !== "true") return
+    if (!env.IS_PRODUCTION) return
 
     axiom.ingest(AXIOM_DATASET_NAME, [{ level, message, timestamp: new Date().toISOString() }]);
 }

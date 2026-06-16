@@ -1,4 +1,5 @@
 import { logger } from "./adapters/logging.ts";
+import { env } from "./env.ts";
 import { checkForNewPokemonCardReleases } from "./handler.ts";
 
 // Dummy Server so Deno Deploy doesn't break
@@ -9,7 +10,7 @@ Deno.cron(
   { hour: { exact: 7 } },
   {},
   async () => {
-    if (Deno.env.get("IS_PRODUCTION") !== "true") {
+    if (!env.IS_PRODUCTION) {
       logger.info("Skipping non-production cron");
       logger.flush()
       return;

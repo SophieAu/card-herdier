@@ -1,8 +1,9 @@
 import { Resend } from "resend";
+import { env } from "../env.ts";
 
-const resend = new Resend(Deno.env.get("RESEND_API_KEY"));
+const resend = new Resend(env.RESEND_API_KEY);
 
-const RECIPIENT = Deno.env.get("EMAIL_RECIPIENT");
+const RECIPIENT = env.EMAIL_RECIPIENT;
 const SENDER = "Card Herdier <newcards@cardherdier.com>";
 
 export const sendEmail = async (subject: string, body: string) => {

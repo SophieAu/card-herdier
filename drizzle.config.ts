@@ -1,8 +1,7 @@
 import { defineConfig } from "drizzle-kit";
+import { env } from "./src/env.ts";
 
-const databaseUrl = `postgresql://${Deno.env.get("PGUSER")}:${
-  Deno.env.get("PGPASSWORD")
-}@${Deno.env.get("PGHOST")}:5432/${Deno.env.get("PGDATABASE")}`;
+const databaseUrl = `postgresql://${env.PGUSER}:${env.PGPASSWORD}@${env.PGHOST}:5432/${env.PGDATABASE}`;
 
 export default defineConfig({
   out: "./drizzle",
