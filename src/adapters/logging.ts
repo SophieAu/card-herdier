@@ -21,21 +21,21 @@ const logToAxiom = (level: "error" | "warn" | "info", message: string) => {
 const error = (...data: any[]) => {
     const message = formatMessage(...data)
 
-    console.log(`ERROR: ${message}`, "color: red")
+    console.log(`%cERROR: ${message}`, "color: red")
     logToAxiom('error', message);
 };
 
 const info = (...data: any[]) => {
     const message = formatMessage(...data)
 
-    console.log(`INFO: ${data}`)
+    console.log(`INFO: ${message}`)
     logToAxiom('info', message);
 };
 
 const warn = (...data: any[]) => {
     const message = formatMessage(...data)
 
-    console.log(`WARN: ${data}`, "color: orange")
+    console.log(`%cWARN: ${message}`, "color: orange")
     logToAxiom('warn', message);
 };
 
