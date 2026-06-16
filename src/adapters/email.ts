@@ -1,5 +1,4 @@
 import { Resend } from "resend";
-import { logger } from "./logging.ts";
 
 const resend = new Resend(Deno.env.get("RESEND_API_KEY"));
 
@@ -8,14 +7,17 @@ const SENDER = "Card Herdier <newcards@cardherdier.com>";
 
 export const sendEmail = async (subject: string, body: string) => {
   if (!RECIPIENT) {
-    logger.error("No email recipient found");
-    return;
+    throw new Error("No email recipient found")
   }
 
-  await resend.emails.send({
+  const { data: _data, error } = await resend.emails.send({
     from: SENDER,
     to: [RECIPIENT],
     subject: subject,
     html: body,
   });
+
+  if (error) {
+    throw new Error(`Resend error ${JSON.stringify(error)}`)
+  }
 };
