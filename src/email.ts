@@ -21,7 +21,7 @@ export const sendNotificationEmail = async (
     } catch (error) {
         logger.error("Failed to send email: ", error);
     }
-    
+
     try {
         await db.logNotificationEmail({ attemptedAt: new Date(), emailBody: body, success: wasEmailSentSuccessfully })
     } catch (error) {

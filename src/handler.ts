@@ -198,5 +198,3 @@ const saveNewCards = async (newCards: SingleCardThrouple[]) => {
     return false;
   }
 };
-
-

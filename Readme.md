@@ -79,7 +79,7 @@ or just add new pokemon through the Neon UI
 
 ### Run Once (Test)
 
-Call the handler funtion directly in `main.ts` and then run
+Call the handler function directly in `main.ts` and then run
 
 ```bash
 deno task dev
@@ -123,6 +123,7 @@ card-herdier/
 ├── src/
 │   ├── main.ts           # Cron job entry point
 │   ├── handler.ts        # Main business logic
+│   ├── email.ts          # Email sending logic
 │   ├── types.ts          # TypeScript type definitions
 │   └── adapters/
 │       ├── api.ts        # Pokémon TCG API client
@@ -161,7 +162,7 @@ All email send attempts (success and failure) are logged to the `notification_em
 **Cron not running?**
 - Verify `IS_PRODUCTION=true` is set in production timeline
 - Check Deno Deploy's cron dashboard to see scheduled runs
-- Use cron string syntax `"0 7 * * *"` instead of object syntax for more reliable scheduling (at the cost of redability)
+- Use cron string syntax `"0 7 * * *"` instead of object syntax for more reliable scheduling (at the cost of readability)
 - Check if Deno Deploy had any service outages
 
 **Logs not appearing in Axiom?**
