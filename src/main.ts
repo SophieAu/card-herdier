@@ -1,5 +1,5 @@
 import { logger } from "./adapters/logging.ts";
-import { fetchAllPokemon } from "./handler.ts";
+import { checkForNewPokemonCardReleases } from "./handler.ts";
 
 // Dummy Server so Deno Deploy doesn't break
 Deno.serve(() => new Response("Card Herdier is running"));
@@ -15,8 +15,8 @@ Deno.cron(
     }
 
     try {
-      logger.info("Checking Pokemon API for new releases")
-      await fetchAllPokemon();
+      logger.info("Checking Pokemon API for new releases");
+      await checkForNewPokemonCardReleases();
     } catch (error) {
       logger.error("CRON FAILED:", error); // This should at least log
     }

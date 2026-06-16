@@ -11,7 +11,7 @@ import type {
   TrackedPokemon,
 } from "./types.ts";
 
-export const fetchAllPokemon = async () => {
+export const checkForNewPokemonCardReleases = async () => {
   logger.info("Started updating card list");
 
   // 1. ping DB and get all "followed pokemon"
@@ -142,10 +142,7 @@ const getFullNewCards = async (cards: CardResumeTuple[]) => {
 
   try {
     const fetchResults = await Promise.allSettled(
-      flatNewCards.map((
-        card,
-      ) => getCard(card[0], card[1].id)),
-    );
+      flatNewCards.map((card) => getCard(card[0], card[1].id)));
 
     const newCards = fetchResults.reduce((acc, fetchResult) => {
       if (fetchResult.status !== "fulfilled") {
