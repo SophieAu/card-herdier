@@ -161,7 +161,7 @@ All email send attempts (success and failure) are logged to the `notification_em
 **Cron not running?**
 - Verify `IS_PRODUCTION=true` is set in production timeline
 - Check Deno Deploy's cron dashboard to see scheduled runs
-- Use cron string syntax `"0 7 * * *"` instead of object syntax for more reliable scheduling
+- Use cron string syntax `"0 7 * * *"` instead of object syntax for more reliable scheduling (at the cost of redability)
 - Check if Deno Deploy had any service outages
 
 **Logs not appearing in Axiom?**

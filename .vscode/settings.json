@@ -4,5 +4,9 @@
   "editor.formatOnSave": true,
   "editor.codeActionsOnSave": {
     "source.organizeImports.biome": "explicit"
+  },
+
+  "[markdown]": {
+    "editor.defaultFormatter": "unifiedjs.vscode-mdx"
   }
 }
