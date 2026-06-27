@@ -1,6 +1,9 @@
 import { sql } from "drizzle-orm";
 import { boolean, foreignKey, integer, jsonb, pgTable, text, timestamp, unique } from "drizzle-orm/pg-core";
 
+// NOTE: After regenerating the db schema, replace `mode: 'string'` with `mode: 'date'` for any timestamp columns
+// This lets us use Date objects instead of ISO strings for timestamps
+
 export const trackedPokemon = pgTable("tracked_pokemon", {
   id: integer().primaryKey().generatedAlwaysAsIdentity({
     name: "tracked_pokemon_id_seq",
@@ -11,8 +14,8 @@ export const trackedPokemon = pgTable("tracked_pokemon", {
     cache: 1,
   }),
   name: text().notNull(),
-  createdAt: timestamp("created_at", { mode: "string" }).defaultNow().notNull(),
-  updatedAt: timestamp("updated_at", { mode: "string" }).defaultNow().notNull(),
+  createdAt: timestamp("created_at", { mode: "date" }).defaultNow().notNull(),
+  updatedAt: timestamp("updated_at", { mode: "date" }).defaultNow().notNull(),
 }, (table) => [
   unique("tracked_pokemon_name_key").on(table.name),
 ]);
@@ -27,7 +30,7 @@ export const pokemonCards = pgTable("pokemon_cards", {
     cache: 1,
   }),
   pokemonId: integer("pokemon_id").notNull(),
-  createdAt: timestamp("created_at", { mode: "string" }).defaultNow().notNull(),
+  createdAt: timestamp("created_at", { mode: "date" }).defaultNow().notNull(),
   cardId: text("card_id").notNull(),
   cardInfo: jsonb("card_info").notNull(),
 }, (table) => [
