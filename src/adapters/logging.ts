@@ -7,8 +7,13 @@ const AXIOM_DATASET_NAME = "card-herdier"
 
 const axiom = new Axiom({ token: env.AXIOM_TOKEN });
 
-const formatMessage = (...data: any[]) => data.map(d =>
-    typeof d === 'object' ? JSON.stringify(d) : String(d)
+const formatMessage = (...data: any[]) => data.map(d => {
+    if (typeof d !== 'object') return String(d);
+
+    if (d instanceof Error) return d.stack ?? d.message;
+
+    return JSON.stringify(d);
+}
 ).join(' ');
 
 const logToAxiom = (level: "error" | "warn" | "info", message: string) => {
