@@ -45,7 +45,6 @@ const buildBody = (newCards: SingleCardThrouple[]) => {
     return acc + line;
   }, "");
 
-  const emailBody = (newCards: string) =>
-    `<p>Heya!</p><p>New Pokémon cards have been released:<ul>${newCards}</ul></p>`;
-  return emailBody(newCardString);
+  const emailBody = `<p>Heya!</p><p>New Pokémon cards have been released:<ul>${newCardString}</ul></p>`;
+  return emailBody;
 };
