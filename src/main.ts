@@ -12,7 +12,6 @@ Deno.cron(
   async () => {
     if (!env.IS_PRODUCTION) {
       logger.info("Skipping non-production cron");
-      logger.flush();
       return;
     }
 
@@ -22,6 +21,6 @@ Deno.cron(
     } catch (error) {
       logger.error("CRON FAILED:", error); // This should at least log
     }
-    logger.flush();
+    await logger.flush();
   },
 );
