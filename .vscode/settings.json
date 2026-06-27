@@ -8,5 +8,11 @@
 
   "[markdown]": {
     "editor.defaultFormatter": "unifiedjs.vscode-mdx"
+  },
+  "[json]": {
+    "editor.defaultFormatter": "denoland.vscode-deno"
+  },
+  "[typescript]": {
+    "editor.defaultFormatter": "denoland.vscode-deno"
   }
 }
