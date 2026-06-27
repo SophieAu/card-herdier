@@ -6,7 +6,7 @@ const databaseUrl = `postgresql://${env.PGUSER}:${cleanPassword}@${env.PGHOST}:5
 
 export default defineConfig({
   out: "./drizzle",
-  schema: "./src/db/schema.ts",
+  schema: "./drizzle/schema.ts",
   dialect: "postgresql",
   dbCredentials: {
     url: `${databaseUrl}?sslmode=require`,
