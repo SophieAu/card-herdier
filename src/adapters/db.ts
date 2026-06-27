@@ -1,5 +1,5 @@
 import { drizzle } from "drizzle-orm/node-postgres";
-import pg from "pg";
+import { Pool } from "pg";
 import {
   pokemonCardsRelations as cardsRelations,
   trackedPokemonRelations as pokemonRelations,
@@ -16,10 +16,8 @@ export type DBTrackedPokemon = typeof pokemonSchema.$inferSelect;
 export type DBCard = Omit<typeof cardsSchema.$inferInsert, "createdAt">;
 type NotificationEmailLog = typeof notificationEmailLogSchema.$inferInsert;
 
-const DATABASE_URL = `postgresql://${env.PGUSER}:${env.PGPASSWORD}@${env.PGHOST}:5432/${env.PGDATABASE}`;
-
-// Use pg driver.
-const { Pool } = pg;
+const cleanPassword = encodeURIComponent(env.PGPASSWORD);
+const DATABASE_URL = `postgresql://${env.PGUSER}:${cleanPassword}@${env.PGHOST}:5432/${env.PGDATABASE}`;
 
 // Instantiate Drizzle client with pg driver and schema.
 const db = drizzle({
