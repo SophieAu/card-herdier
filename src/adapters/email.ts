@@ -8,7 +8,7 @@ const SENDER = "Card Herdier <newcards@cardherdier.com>";
 
 export const sendEmail = async (subject: string, body: string) => {
   if (!RECIPIENT) {
-    throw new Error("No email recipient found")
+    throw new Error("No email recipient found");
   }
 
   const { data: _data, error } = await resend.emails.send({
@@ -19,6 +19,6 @@ export const sendEmail = async (subject: string, body: string) => {
   });
 
   if (error) {
-    throw new Error(`Resend error ${JSON.stringify(error)}`)
+    throw new Error(`Resend error ${JSON.stringify(error)}`);
   }
 };

@@ -5,16 +5,16 @@ import {
   trackedPokemonRelations as pokemonRelations,
 } from "../../drizzle/relations.ts";
 import {
-  pokemonCards as cardsSchema,
   notificationEmailLog as notificationEmailLogSchema,
-  trackedPokemon as pokemonSchema
+  pokemonCards as cardsSchema,
+  trackedPokemon as pokemonSchema,
 } from "../../drizzle/schema.ts";
 import { env } from "../env.ts";
 import { logger } from "./logging.ts";
 
 export type DBTrackedPokemon = typeof pokemonSchema.$inferSelect;
 export type DBCard = Omit<typeof cardsSchema.$inferInsert, "createdAt">;
-type NotificationEmailLog = typeof notificationEmailLogSchema.$inferInsert
+type NotificationEmailLog = typeof notificationEmailLogSchema.$inferInsert;
 
 const DATABASE_URL = `postgresql://${env.PGUSER}:${env.PGPASSWORD}@${env.PGHOST}:5432/${env.PGDATABASE}`;
 
@@ -25,24 +25,21 @@ const { Pool } = pg;
 const db = drizzle({
   client: new Pool({ connectionString: DATABASE_URL, ssl: true }),
   schema: { cardsSchema, pokemonSchema, cardsRelations, pokemonRelations },
-  logger: { logQuery: (query, params) => logger.info(`DB Query: ${query},`, { params }) }
+  logger: { logQuery: (query, params) => logger.info(`DB Query: ${query},`, { params }) },
 });
 
 // Get all Pokemon
-export const getAllTrackedPokemon = async () =>
-  await db.select().from(pokemonSchema);
+export const getAllTrackedPokemon = async () => await db.select().from(pokemonSchema);
 
 // Get all Cards
-export const getAllCards = async () =>
-  await db.select({ cardId: cardsSchema.cardId }).from(cardsSchema);
+export const getAllCards = async () => await db.select({ cardId: cardsSchema.cardId }).from(cardsSchema);
 
 // Add new Card
 export const insertCards = async (
   ...newCards: DBCard[]
 ) => await db.insert(cardsSchema).values(newCards);
 
-
 // NOTE: After regenerating the db schema, replace `mode: 'string'` with `mode: 'date'` for the `attempted_at` column
 // This lets us use Date objects instead of ISO strings for timestamps
 export const logNotificationEmail = async ({ attemptedAt, emailBody, success }: NotificationEmailLog) =>
-  await db.insert(notificationEmailLogSchema).values({ attemptedAt, emailBody, success })
+  await db.insert(notificationEmailLogSchema).values({ attemptedAt, emailBody, success });

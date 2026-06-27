@@ -3,8 +3,7 @@ import { logger } from "./logging.ts";
 
 const tcgdex = new TCGdex("en");
 
-export const getCardById = async (cardId: string) =>
-  await tcgdex.card.get(cardId);
+export const getCardById = async (cardId: string) => await tcgdex.card.get(cardId);
 
 export const getAllCardsForPokemon = async (pokemonName: string) =>
   await tcgdex.card.list(
@@ -14,7 +13,7 @@ export const getAllCardsForPokemon = async (pokemonName: string) =>
 export const getTcgpSets = async () => {
   const series = await tcgdex.serie.get("tcgp");
   if (!series) {
-    logger.warn("TCGP series not found")
+    logger.warn("TCGP series not found");
     return [];
   }
 

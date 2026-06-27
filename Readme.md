@@ -19,7 +19,6 @@ My personal Pokémon Card tracker. Checks an API, compares to the DB and then se
 - A [Resend](https://resend.com/) account for sending emails
 - An [Axiom](https://axiom.co/) account for logging (optional but recommended)
 
-
 ## Environment Variables
 
 Create a `.env` file (or set these in your deployment platform):
@@ -57,6 +56,7 @@ deno task db-gen
 ### Database Tables
 
 The required tables are:
+
 - `tracked_pokemon` - List of Pokémon you want to track
 - `pokemon_cards` - Cards you've already been notified about
 - `notification_email_log` - Log of email attempts (success/failure tracking)
@@ -111,6 +111,7 @@ The app is designed to run on [Deno Deploy](https://deno.com/deploy):
 The cron job will run automatically on the schedule.
 
 **Important Notes:**
+
 - Deno Deploy requires a `Deno.serve()` call even for cron-only apps (the code includes a minimal server for this)
 - The free tier has limited memory-time quota - add a payment card to get 100x limits (still free unless you exceed them)
 - Logs are retained for 1 year on the new Deno Deploy platform
@@ -145,27 +146,32 @@ All email send attempts (success and failure) are logged to the `notification_em
 ## Troubleshooting
 
 **Not receiving emails?**
+
 - Check your Resend API key is valid
 - Verify `EMAIL_RECIPIENT` is set correctly
 - Check logs (Axiom or Deno Deploy) for email errors
 - Check the `notification_email_log` table in your database for failed attempts
 
 **No cards being found?**
+
 - Make sure you've added Pokémon to the `tracked_pokemon` table
 - Check that the Pokémon names match the API's naming. The API is using English names.
 
 **Database errors?**
+
 - Confirm your `DATABASE_URL` is correct
 - Check that your Neon database is active (free tier has limits)
 - Verify the schema is up to date (run `deno task db-gen`)
 
 **Cron not running?**
+
 - Verify `IS_PRODUCTION=true` is set in production timeline
 - Check Deno Deploy's cron dashboard to see scheduled runs
 - Use cron string syntax `"0 7 * * *"` instead of object syntax for more reliable scheduling (at the cost of readability)
 - Check if Deno Deploy had any service outages
 
 **Logs not appearing in Axiom?**
+
 - Verify `AXIOM_TOKEN` is set correctly
 - Check that the dataset name matches in both code and Axiom dashboard
 - Axiom ingestion might have a slight delay (refresh after a minute)

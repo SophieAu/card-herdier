@@ -142,7 +142,8 @@ const getFullNewCards = async (cards: CardResumeTuple[]) => {
 
   try {
     const fetchResults = await Promise.allSettled(
-      flatNewCards.map((card) => getCard(card[0], card[1].id)));
+      flatNewCards.map((card) => getCard(card[0], card[1].id)),
+    );
 
     const newCards = fetchResults.reduce((acc, fetchResult) => {
       if (fetchResult.status !== "fulfilled") {
