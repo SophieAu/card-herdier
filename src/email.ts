@@ -12,7 +12,7 @@ export const sendNotificationEmail = async (
   newCards: SingleCardThrouple[],
   options: { showSaveWarning: boolean },
 ) => {
-  const body = buildBody(newCards) + (options.showSaveWarning ? SAVE_WARNING : "");
+  const body = buildBody(newCards, options.showSaveWarning);
 
   let wasEmailSentSuccessfully = false;
   try {
@@ -33,7 +33,7 @@ export const sendNotificationEmail = async (
   }
 };
 
-const buildBody = (newCards: SingleCardThrouple[]) => {
+export const buildBody = (newCards: SingleCardThrouple[], showSaveWarning: boolean) => {
   const imageLink = (imgUrl: string) => ` (<a href="${imgUrl}/high.jpg">image</a>)`;
 
   const newCardString = newCards.reduce((acc, c) => {
@@ -45,5 +45,6 @@ const buildBody = (newCards: SingleCardThrouple[]) => {
     return acc + line;
   }, "");
 
-  return `<p>Heya!</p><p>New Pokémon cards have been released:<ul>${newCardString}</ul></p>`;
+  return `<p>Heya!</p><p>New Pokémon cards have been released:<ul>${newCardString}</ul></p>` +
+    (showSaveWarning ? SAVE_WARNING : "");
 };
