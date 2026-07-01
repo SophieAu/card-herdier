@@ -159,7 +159,7 @@ All email send attempts (success and failure) are logged to the `notification_em
 
 **Database errors?**
 
-- Confirm your `DATABASE_URL` is correct
+- Confirm your database url building blocks are correct
 - Check that your Neon database is active (free tier has limits)
 - Verify the schema is up to date (run `deno task db-gen`)
 
