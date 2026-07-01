@@ -3,7 +3,7 @@ import * as db from "./adapters/db.ts";
 import { logger } from "./adapters/logging.ts";
 import type {
   Card,
-  CardResumeTuple,
+  CardResumesForPokemon,
   SeenCard,
   SingleCardResumeForPokemon,
   SingleCardThrouple,
@@ -35,15 +35,15 @@ export const getAllCards = async (pokemon: TrackedPokemon[]) => {
       return acc;
     }
 
-    const [pokemon, cardsForPokemon] = fetchResult.value;
-    if (!cardsForPokemon.length) {
+    const { pokemon, cardResumes } = fetchResult.value;
+    if (!cardResumes.length) {
       logger.warn(`No Cards found for ${pokemon.name}`);
       return acc;
     }
 
     acc.push(fetchResult.value);
     return acc;
-  }, [] as CardResumeTuple[]);
+  }, [] as CardResumesForPokemon[]);
 
   return cardsByPokemon;
 };
@@ -53,7 +53,7 @@ const getCard = async (pokemon: TrackedPokemon, cardId: string) => {
 };
 
 const getAllCardsForPokemon = async (pokemon: TrackedPokemon) => {
-  return [pokemon, await tcgApi.getAllCardsForPokemon(pokemon.name)] as CardResumeTuple;
+  return { pokemon, cardResumes: await tcgApi.getAllCardsForPokemon(pokemon.name) } as CardResumesForPokemon;
 };
 
 export const loadKnownCardIds = async () => {
@@ -69,21 +69,21 @@ export const loadKnownCardIds = async () => {
 
 export const getNewCardsPerPokemon = (
   knownCards: string[],
-  allCardsByPokemon: CardResumeTuple[],
+  allCardsByPokemon: CardResumesForPokemon[],
 ) =>
-  allCardsByPokemon.reduce((acc, [pokemon, cards]) => {
+  allCardsByPokemon.reduce((acc, { pokemon, cardResumes }) => {
     const knownCardSet = new Set(knownCards);
-    const newCards = cards.filter((card) => !knownCardSet.has(card.id));
+    const newCards = cardResumes.filter((card) => !knownCardSet.has(card.id));
 
     if (!newCards.length) return acc;
 
-    acc.push([pokemon, newCards]);
+    acc.push({ pokemon, cardResumes: newCards });
     return acc;
-  }, [] as CardResumeTuple[]);
+  }, [] as CardResumesForPokemon[]);
 
-export const getFullNewCards = async (cards: CardResumeTuple[]) => {
-  const flatNewCards = cards.flatMap(([pokemon, cards]) =>
-    cards.map((cardResume) => ({ pokemon, cardResume }) as SingleCardResumeForPokemon)
+export const getFullNewCards = async (cards: CardResumesForPokemon[]) => {
+  const flatNewCards = cards.flatMap(({ pokemon, cardResumes }) =>
+    cardResumes.map((cardResume) => ({ pokemon, cardResume }) as SingleCardResumeForPokemon)
   );
 
   const fetchResults = await Promise.allSettled(
