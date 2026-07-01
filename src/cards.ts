@@ -77,7 +77,9 @@ export const getNewCardsPerPokemon = (
   allCardsByPokemon: CardResumeTuple[],
 ) =>
   allCardsByPokemon.reduce((acc, [pokemon, cards]) => {
-    const newCards = cards.filter((card) => !knownCards.includes(card.id));
+    const knownCardSet = new Set(knownCards);
+    const newCards = cards.filter((card) => !knownCardSet.has(card.id));
+
     if (!newCards.length) return acc;
 
     acc.push([pokemon, newCards]);
