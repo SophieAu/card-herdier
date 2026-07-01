@@ -27,7 +27,7 @@ const makeCard = (
 
 const makeTuple = (cardOverrides?: Parameters<typeof makeCard>[0]): SingleCardForPokemon => {
   const card = makeCard(cardOverrides);
-  return [makePokemon(1, card.name), card.id, card as never];
+  return { pokemon: makePokemon(1, card.name), cardId: card.id, card: card as never };
 };
 
 Deno.test("buildBody - includes card name, set name, and localId", () => {
