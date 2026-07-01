@@ -25,32 +25,27 @@ export const loadFollowedPokemon = async () => {
 };
 
 export const getAllCards = async (pokemon: TrackedPokemon[]) => {
-  try {
-    const fetchResults = await Promise.allSettled(
-      pokemon.map(getAllCardsForPokemon),
-    );
+  const fetchResults = await Promise.allSettled(
+    pokemon.map(getAllCardsForPokemon),
+  );
 
-    const cardsByPokemon = fetchResults.reduce((acc, fetchResult) => {
-      if (fetchResult.status !== "fulfilled") {
-        logger.error(fetchResult.reason);
-        return acc;
-      }
-
-      const [pokemon, cardsForPokemon] = fetchResult.value;
-      if (!cardsForPokemon.length) {
-        logger.warn(`No Cards found for ${pokemon.name}`);
-        return acc;
-      }
-
-      acc.push(fetchResult.value);
+  const cardsByPokemon = fetchResults.reduce((acc, fetchResult) => {
+    if (fetchResult.status !== "fulfilled") {
+      logger.error(fetchResult.reason);
       return acc;
-    }, [] as CardResumeTuple[]);
+    }
 
-    return cardsByPokemon;
-  } catch (e: unknown) {
-    logger.error((e as Error).message);
-    return [];
-  }
+    const [pokemon, cardsForPokemon] = fetchResult.value;
+    if (!cardsForPokemon.length) {
+      logger.warn(`No Cards found for ${pokemon.name}`);
+      return acc;
+    }
+
+    acc.push(fetchResult.value);
+    return acc;
+  }, [] as CardResumeTuple[]);
+
+  return cardsByPokemon;
 };
 
 const getCard = async (pokemon: TrackedPokemon, cardId: string) => {
@@ -91,36 +86,31 @@ export const getFullNewCards = async (cards: CardResumeTuple[]) => {
     cards.map((card) => [pokemon, card] as SingleCardResumeTuple)
   );
 
-  try {
-    const fetchResults = await Promise.allSettled(
-      flatNewCards.map((card) => getCard(card[0], card[1].id)),
-    );
+  const fetchResults = await Promise.allSettled(
+    flatNewCards.map((card) => getCard(card[0], card[1].id)),
+  );
 
-    const newCards = fetchResults.reduce((acc, fetchResult) => {
-      if (fetchResult.status !== "fulfilled") {
-        logger.error(fetchResult.reason);
-        return acc;
-      }
-
-      const [pokemon, cardId, card] = fetchResult.value;
-      if (!card) {
-        logger.error(`Card ${cardId} (${pokemon.name}) not found`);
-        return acc;
-      }
-
-      if (card.id !== cardId) {
-        logger.error(`Card ${cardId} does not match with found id ${card.id}`);
-        return acc;
-      }
-      acc.push(fetchResult.value);
+  const newCards = fetchResults.reduce((acc, fetchResult) => {
+    if (fetchResult.status !== "fulfilled") {
+      logger.error(fetchResult.reason);
       return acc;
-    }, [] as SingleCardThrouple[]);
+    }
 
-    return newCards;
-  } catch (e: unknown) {
-    logger.error((e as Error).message);
-    return [];
-  }
+    const [pokemon, cardId, card] = fetchResult.value;
+    if (!card) {
+      logger.error(`Card ${cardId} (${pokemon.name}) not found`);
+      return acc;
+    }
+
+    if (card.id !== cardId) {
+      logger.error(`Card ${cardId} does not match with found id ${card.id}`);
+      return acc;
+    }
+    acc.push(fetchResult.value);
+    return acc;
+  }, [] as SingleCardThrouple[]);
+
+  return newCards;
 };
 
 export const filterTCGPCards = async (allNewCards: SingleCardThrouple[]) => {
