@@ -5,7 +5,7 @@ import type {
   Card,
   CardResumeTuple,
   SeenCard,
-  SingleCardResumeTuple,
+  SingleCardResumeForPokemon,
   SingleCardThrouple,
   TrackedPokemon,
 } from "./types.ts";
@@ -83,11 +83,11 @@ export const getNewCardsPerPokemon = (
 
 export const getFullNewCards = async (cards: CardResumeTuple[]) => {
   const flatNewCards = cards.flatMap(([pokemon, cards]) =>
-    cards.map((card) => [pokemon, card] as SingleCardResumeTuple)
+    cards.map((cardResume) => ({ pokemon, cardResume }) as SingleCardResumeForPokemon)
   );
 
   const fetchResults = await Promise.allSettled(
-    flatNewCards.map((card) => getCard(card[0], card[1].id)),
+    flatNewCards.map((card) => getCard(card.pokemon, card.cardResume.id)),
   );
 
   const newCards = fetchResults.reduce((acc, fetchResult) => {
