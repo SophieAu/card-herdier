@@ -1,6 +1,7 @@
 {
   "tasks": {
     "dev": "deno run --env --unstable-cron src/main.ts",
+    "test": "deno test --allow-env --env=.env.test src/**/*.spec.ts",
     "lint": "deno lint",
     "format": "deno fmt",
     "typecheck": "deno check src/**/*.ts",
