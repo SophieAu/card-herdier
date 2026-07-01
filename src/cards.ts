@@ -53,19 +53,12 @@ export const getAllCards = async (pokemon: TrackedPokemon[]) => {
   }
 };
 
-export const getCard = async (pokemon: TrackedPokemon, cardId: string) => {
-  return [
-    pokemon,
-    cardId,
-    await tcgApi.getCardById(cardId),
-  ] as SingleCardThrouple;
+const getCard = async (pokemon: TrackedPokemon, cardId: string) => {
+  return [pokemon, cardId, await tcgApi.getCardById(cardId)] as SingleCardThrouple;
 };
 
-export const getAllCardsForPokemon = async (pokemon: TrackedPokemon) => {
-  return [
-    pokemon,
-    await tcgApi.getAllCardsForPokemon(pokemon.name),
-  ] as CardResumeTuple;
+const getAllCardsForPokemon = async (pokemon: TrackedPokemon) => {
+  return [pokemon, await tcgApi.getAllCardsForPokemon(pokemon.name)] as CardResumeTuple;
 };
 
 export const loadKnownCardIds = async () => {
