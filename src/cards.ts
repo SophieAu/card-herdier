@@ -5,8 +5,8 @@ import type {
   Card,
   CardResumesForPokemon,
   SeenCard,
+  SingleCardForPokemon,
   SingleCardResumeForPokemon,
-  SingleCardThrouple,
   TrackedPokemon,
 } from "./types.ts";
 
@@ -49,7 +49,7 @@ export const getAllCards = async (pokemon: TrackedPokemon[]) => {
 };
 
 const getCard = async (pokemon: TrackedPokemon, cardId: string) => {
-  return [pokemon, cardId, await tcgApi.getCardById(cardId)] as SingleCardThrouple;
+  return { pokemon, cardId, card: await tcgApi.getCardById(cardId) } as SingleCardForPokemon;
 };
 
 const getAllCardsForPokemon = async (pokemon: TrackedPokemon) => {
@@ -96,7 +96,7 @@ export const getFullNewCards = async (cards: CardResumesForPokemon[]) => {
       return acc;
     }
 
-    const [pokemon, cardId, card] = fetchResult.value;
+    const { pokemon, cardId, card } = fetchResult.value;
     if (!card) {
       logger.error(`Card ${cardId} (${pokemon.name}) not found`);
       return acc;
@@ -108,27 +108,27 @@ export const getFullNewCards = async (cards: CardResumesForPokemon[]) => {
     }
     acc.push(fetchResult.value);
     return acc;
-  }, [] as SingleCardThrouple[]);
+  }, [] as SingleCardForPokemon[]);
 
   return newCards;
 };
 
-export const filterTCGPCards = async (allNewCards: SingleCardThrouple[]) => {
+export const filterTCGPCards = async (allNewCards: SingleCardForPokemon[]) => {
   const tcgpSets = await tcgApi.getTcgpSets();
 
-  return allNewCards.filter((card) => !tcgpSets.includes(card[2].set.id));
+  return allNewCards.filter((cardResume) => !tcgpSets.includes(cardResume.card.set.id));
 };
 
-export const saveNewCards = async (newCards: SingleCardThrouple[]) => {
+export const saveNewCards = async (newCards: SingleCardForPokemon[]) => {
   type ExtendedCard = Card & { sdk: object };
 
   try {
     const cleanInsert = newCards.map((newCard) => {
-      const { sdk: _sdk, ...cardInfo } = newCard[2] as ExtendedCard;
+      const { sdk: _sdk, ...cardInfo } = newCard.card as ExtendedCard;
 
       return ({
-        pokemonId: newCard[0].id,
-        cardId: newCard[1],
+        pokemonId: newCard.pokemon.id,
+        cardId: newCard.cardId,
         cardInfo: cardInfo,
       } as SeenCard);
     });

@@ -3,7 +3,7 @@ import type { DBCard, DBTrackedPokemon } from "./adapters/db.ts";
 
 export type CardResumesForPokemon = { pokemon: DBTrackedPokemon; cardResumes: tcgApi.CardResume[] };
 export type SingleCardResumeForPokemon = { pokemon: DBTrackedPokemon; cardResume: tcgApi.CardResume };
-export type SingleCardThrouple = [DBTrackedPokemon, string, tcgApi.Card];
+export type SingleCardForPokemon = { pokemon: DBTrackedPokemon; cardId: string; card: tcgApi.Card };
 
 export type Card = tcgApi.Card;
 export type TrackedPokemon = DBTrackedPokemon;

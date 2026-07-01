@@ -1,6 +1,6 @@
 import { assertEquals, assertStringIncludes } from "@std/assert";
 import { buildBody } from "./email.ts";
-import type { SingleCardThrouple } from "./types.ts";
+import type { SingleCardForPokemon } from "./types.ts";
 
 const makePokemon = (id: number, name: string) => ({
   id,
@@ -9,17 +9,23 @@ const makePokemon = (id: number, name: string) => ({
   updatedAt: new Date(),
 });
 
-const makeCard = (overrides: Partial<{ id: string; localId: string; name: string; image: string; setId: string; setName: string }> = {}) => ({
+const makeCard = (
+  overrides: Partial<{ id: string; localId: string; name: string; image: string; setId: string; setName: string }> = {},
+) => ({
   id: overrides.id ?? "sv1-1",
   localId: overrides.localId ?? "1",
   name: overrides.name ?? "Pikachu",
   image: overrides.image,
   rarity: "Common",
   category: "Pokemon",
-  set: { id: overrides.setId ?? "sv1", name: overrides.setName ?? "Scarlet & Violet", cardCount: { total: 198, official: 198 } },
+  set: {
+    id: overrides.setId ?? "sv1",
+    name: overrides.setName ?? "Scarlet & Violet",
+    cardCount: { total: 198, official: 198 },
+  },
 });
 
-const makeTuple = (cardOverrides?: Parameters<typeof makeCard>[0]): SingleCardThrouple => {
+const makeTuple = (cardOverrides?: Parameters<typeof makeCard>[0]): SingleCardForPokemon => {
   const card = makeCard(cardOverrides);
   return [makePokemon(1, card.name), card.id, card as never];
 };
