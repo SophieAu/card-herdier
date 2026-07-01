@@ -70,16 +70,17 @@ export const loadKnownCardIds = async () => {
 export const getNewCardsPerPokemon = (
   knownCards: string[],
   allCardsByPokemon: CardResumesForPokemon[],
-) =>
-  allCardsByPokemon.reduce((acc, { pokemon, cardResumes }) => {
-    const knownCardSet = new Set(knownCards);
-    const newCards = cardResumes.filter((card) => !knownCardSet.has(card.id));
+) => {
+  const knownCardSet = new Set(knownCards);
 
+  return allCardsByPokemon.reduce((acc, { pokemon, cardResumes }) => {
+    const newCards = cardResumes.filter((card) => !knownCardSet.has(card.id));
     if (!newCards.length) return acc;
 
     acc.push({ pokemon, cardResumes: newCards });
     return acc;
   }, [] as CardResumesForPokemon[]);
+};
 
 export const getFullNewCards = async (cards: CardResumesForPokemon[]) => {
   const flatNewCards = cards.flatMap(({ pokemon, cardResumes }) =>
