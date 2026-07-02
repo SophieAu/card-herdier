@@ -11,7 +11,7 @@ const formatMessage = (...data: any[]) =>
   data.map((d) => {
     if (typeof d !== "object") return String(d);
 
-    if (d instanceof Error) return d.stack ?? d.message;
+    if (Error.isError(d)) return d.stack ?? d.message;
 
     return JSON.stringify(d);
   }).join(" ");
