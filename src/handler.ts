@@ -5,21 +5,18 @@ import {
   getAllCards,
   getFullNewCards,
   getNewCardsPerPokemon,
-  loadFollowedPokemon,
   loadKnownCardAppearances,
+  loadTrackedPokemon,
   saveNewCards,
 } from "./cards.ts";
 
 export const checkForNewPokemonCardReleases = async () => {
   logger.info("Started updating card list");
 
-  // 1. ping DB and get all "followed pokemon"
-  const followedPokemon = await loadFollowedPokemon();
-  if (!followedPokemon.length) return;
-
+  // 1. ping DB and get all "tracked pokemon"
+  const trackedPokemon = await loadTrackedPokemon();
   // 2. ping Pokemon API and get all responses that include the pokemon name
-  const allAvailableCards = await getAllCards(followedPokemon);
-  if (!allAvailableCards.length) return;
+  const allAvailableCards = await getAllCards(trackedPokemon);
 
   // 3. check fetched pokemon/card pairs against the ones already seen in db
   const knownAppearances = await loadKnownCardAppearances();

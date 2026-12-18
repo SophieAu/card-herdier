@@ -3,10 +3,10 @@ import { logger } from "./logging.ts";
 
 const tcgdex = new TCGdex("en");
 
-export const getCardById = async (cardId: string) => await tcgdex.card.get(cardId);
+export const getCardById = (cardId: string) => tcgdex.card.get(cardId);
 
-export const getAllCardsForPokemon = async (pokemonName: string) =>
-  await tcgdex.card.list(
+export const getAllCardsForPokemon = (pokemonName: string) =>
+  tcgdex.card.list(
     Query.create().like("name", pokemonName),
   );
 

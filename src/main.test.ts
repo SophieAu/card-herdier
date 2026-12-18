@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const { mockEnv, logger, checkForNewPokemonCardReleases } = vi.hoisted(() => ({
   mockEnv: { IS_PRODUCTION: true },
@@ -30,6 +30,10 @@ beforeEach(() => {
   vi.resetAllMocks();
   mockEnv.IS_PRODUCTION = true;
   vi.stubGlobal("Deno", { ...(globalThis as { Deno?: object }).Deno, serve, cron });
+});
+
+afterEach(() => {
+  vi.unstubAllGlobals();
 });
 
 describe("dummy server", () => {

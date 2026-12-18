@@ -14,31 +14,25 @@ export type DBCard = Omit<typeof cardsSchema.$inferInsert, "createdAt">;
 export type DBCardAppearance = Omit<typeof appearancesSchema.$inferInsert, "createdAt">;
 type NotificationEmailLog = typeof notificationEmailLogSchema.$inferInsert;
 
-const cleanPassword = encodeURIComponent(env.PGPASSWORD);
-const DATABASE_URL = `postgresql://${env.PGUSER}:${cleanPassword}@${env.PGHOST}:5432/${env.PGDATABASE}`;
+const encodedPassword = encodeURIComponent(env.PGPASSWORD);
+const DATABASE_URL = `postgresql://${env.PGUSER}:${encodedPassword}@${env.PGHOST}:5432/${env.PGDATABASE}`;
 
-// Instantiate Drizzle client with pg driver.
 const db = drizzle({
   client: new Pool({ connectionString: DATABASE_URL, ssl: true }),
   logger: { logQuery: (query, params) => logger.info(`DB Query: ${query},`, { params }) },
 });
 
-// Get all Pokemon
 export const getAllTrackedPokemon = async () => await db.select().from(pokemonSchema);
 
 export const getAllCardAppearances = async () =>
   await db.select({ pokemonId: appearancesSchema.pokemonId, cardId: appearancesSchema.cardId }).from(appearancesSchema);
 
-// Add new Card
-export const insertCards = async (
-  ...newCards: DBCard[]
-) => await db.insert(cardsSchema).values(newCards).onConflictDoNothing({ target: cardsSchema.cardId });
+export const insertCards = async (newCards: DBCard[]) =>
+  await db.insert(cardsSchema).values(newCards).onConflictDoNothing({ target: cardsSchema.cardId });
 
 export const insertCardAppearances = async (
-  ...newAppearances: DBCardAppearance[]
+  newAppearances: DBCardAppearance[],
 ) => await db.insert(appearancesSchema).values(newAppearances);
 
-// NOTE: After regenerating the db schema, replace `mode: 'string'` with `mode: 'date'` for the `attempted_at` column
-// This lets us use Date objects instead of ISO strings for timestamps
-export const logNotificationEmail = async ({ attemptedAt, emailBody, success }: NotificationEmailLog) =>
-  await db.insert(notificationEmailLogSchema).values({ attemptedAt, emailBody, success });
+export const logNotificationEmail = async (emailLog: NotificationEmailLog) =>
+  await db.insert(notificationEmailLogSchema).values(emailLog);

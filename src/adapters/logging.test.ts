@@ -98,11 +98,13 @@ describe("logging to Axiom", () => {
     expect(ingest).not.toHaveBeenCalled();
   });
 
-  it.each([
-    ["info", "hello"],
-    ["warn", "watch out"],
-    ["error", "boom"],
-  ] as const)("ingests %s messages in production", async (level, message) => {
+  it.each(
+    [
+      ["info", "hello"],
+      ["warn", "watch out"],
+      ["error", "boom"],
+    ] as const,
+  )("ingests %s messages in production", async (level, message) => {
     mockEnv.IS_PRODUCTION = true;
     const logger = await loadLogger();
 

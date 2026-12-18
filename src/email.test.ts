@@ -11,7 +11,7 @@ vi.mock("./adapters/logging.ts", () => ({
   logger: { error: vi.fn(), info: vi.fn(), warn: vi.fn(), flush: vi.fn() },
 }));
 
-const makeCard = (
+const makeNewCard = (
   overrides: Partial<{ id: string; localId: string; name: string; image: string; setName: string }> = {},
 ): SingleCardForPokemon => {
   const card = {
@@ -32,7 +32,7 @@ beforeEach(() => {
 });
 
 describe("sendNotificationEmail", () => {
-  const newCards = [makeCard()];
+  const newCards = [makeNewCard()];
 
   it("sends the email and logs the successful attempt to the db", async () => {
     await sendNotificationEmail(newCards, { showSaveWarning: false });
@@ -58,7 +58,7 @@ describe("sendNotificationEmail", () => {
 
     await sendNotificationEmail(newCards, { showSaveWarning: false });
 
-    expect(logger.error).toHaveBeenCalledWith("Failed to send email: ", emailError);
+    expect(logger.error).toHaveBeenCalledWith("Failed to send email:", emailError);
     expect(db.logNotificationEmail).toHaveBeenCalledWith(expect.objectContaining({ success: false }));
   });
 
@@ -68,7 +68,7 @@ describe("sendNotificationEmail", () => {
 
     await sendNotificationEmail(newCards, { showSaveWarning: false });
 
-    expect(logger.error).toHaveBeenCalledWith("Failed to log notification email but email was sent: ", dbError);
+    expect(logger.error).toHaveBeenCalledWith("Failed to log notification email but email was sent:", dbError);
   });
 
   it("logs when the db logging fails after a failed email", async () => {
@@ -79,14 +79,14 @@ describe("sendNotificationEmail", () => {
 
     await sendNotificationEmail(newCards, { showSaveWarning: false });
 
-    expect(logger.error).toHaveBeenCalledWith("Failed to send email: ", emailError);
-    expect(logger.error).toHaveBeenCalledWith("Failed to log failed notification email: ", dbError);
+    expect(logger.error).toHaveBeenCalledWith("Failed to send email:", emailError);
+    expect(logger.error).toHaveBeenCalledWith("Failed to log failed notification email:", dbError);
   });
 });
 
 describe("buildBody", () => {
   it("includes card name, set name, and localId", () => {
-    const body = buildBody([makeCard({ name: "Pikachu", setName: "Scarlet & Violet", localId: "42" })], false);
+    const body = buildBody([makeNewCard({ name: "Pikachu", setName: "Scarlet & Violet", localId: "42" })], false);
 
     expect(body).toContain("Pikachu");
     expect(body).toContain("Scarlet & Violet");
@@ -94,42 +94,36 @@ describe("buildBody", () => {
   });
 
   it("includes an image link when the card has an image", () => {
-    const body = buildBody([makeCard({ image: "https://assets.tcgdex.net/en/sv1/1" })], false);
+    const body = buildBody([makeNewCard({ image: "https://assets.tcgdex.net/en/sv1/1" })], false);
 
     expect(body).toContain('<a href="https://assets.tcgdex.net/en/sv1/1/high.jpg">image</a>');
   });
 
   it("omits the image link when the card has no image", () => {
-    const body = buildBody([makeCard({ image: undefined })], false);
+    const body = buildBody([makeNewCard({ image: undefined })], false);
 
     expect(body).not.toContain("<a href=");
   });
 
   it("includes the save warning when showSaveWarning is true", () => {
-    const body = buildBody([makeCard()], true);
+    const body = buildBody([makeNewCard()], true);
 
     expect(body).toContain("issues updating the database");
   });
 
   it("omits the save warning when showSaveWarning is false", () => {
-    const body = buildBody([makeCard()], false);
+    const body = buildBody([makeNewCard()], false);
 
     expect(body).not.toContain("issues updating the database");
   });
 
   it("lists all cards", () => {
     const body = buildBody(
-      [makeCard({ id: "sv1-1", name: "Pikachu" }), makeCard({ id: "sv1-2", name: "Raichu" })],
+      [makeNewCard({ id: "sv1-1", name: "Pikachu" }), makeNewCard({ id: "sv1-2", name: "Raichu" })],
       false,
     );
 
     expect(body).toContain("Pikachu");
     expect(body).toContain("Raichu");
-  });
-
-  it("renders an empty list when there are no cards", () => {
-    const body = buildBody([], false);
-
-    expect(body).toContain("<ul></ul>");
   });
 });

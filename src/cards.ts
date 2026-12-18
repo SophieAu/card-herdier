@@ -3,14 +3,14 @@ import * as db from "./adapters/db.ts";
 import { logger } from "./adapters/logging.ts";
 import type {
   Card,
+  CardAppearance,
   CardResumesForPokemon,
   SeenCard,
   SingleCardForPokemon,
-  SingleCardResumeForPokemon,
   TrackedPokemon,
 } from "./types.ts";
 
-export const loadFollowedPokemon = async () => {
+export const loadTrackedPokemon = async () => {
   try {
     const pokemon = await db.getAllTrackedPokemon();
     if (!pokemon.length) {
@@ -89,12 +89,8 @@ export const getNewCardsPerPokemon = (
 };
 
 export const getFullNewCards = async (cards: CardResumesForPokemon[]) => {
-  const flatNewCards = cards.flatMap(({ pokemon, cardResumes }) =>
-    cardResumes.map((cardResume) => ({ pokemon, cardResume }) as SingleCardResumeForPokemon)
-  );
-
   const fetchResults = await Promise.allSettled(
-    flatNewCards.map((card) => getCard(card.pokemon, card.cardResume.id)),
+    cards.flatMap(({ pokemon, cardResumes }) => cardResumes.map((cardResume) => getCard(pokemon, cardResume.id))),
   );
 
   const newCards = fetchResults.reduce((acc, fetchResult) => {
@@ -109,10 +105,6 @@ export const getFullNewCards = async (cards: CardResumesForPokemon[]) => {
       return acc;
     }
 
-    if (card.id !== cardId) {
-      logger.error(`Card ${cardId} does not match with found id ${card.id}`);
-      return acc;
-    }
     acc.push(fetchResult.value);
     return acc;
   }, [] as SingleCardForPokemon[]);
@@ -130,18 +122,18 @@ export const saveNewCards = async (newCards: SingleCardForPokemon[]) => {
   type ExtendedCard = Card & { sdk: object };
 
   try {
-    const cleanInsert = newCards.map((newCard) => {
+    const seenCards = newCards.map((newCard) => {
       const { sdk: _sdk, ...cardInfo } = newCard.card as ExtendedCard;
 
       return ({
         cardId: newCard.cardId,
-        cardInfo: cardInfo,
+        cardInfo,
       } as SeenCard);
     });
     const newAppearances = newCards.map(({ pokemon, cardId }) => ({ pokemonId: pokemon.id, cardId }));
 
-    await db.insertCards(...cleanInsert);
-    await db.insertCardAppearances(...newAppearances);
+    await db.insertCards(seenCards);
+    await db.insertCardAppearances(newAppearances);
     return true;
   } catch (e: unknown) {
     logger.error("Cards could not (all) be saved:", e);

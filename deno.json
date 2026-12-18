@@ -4,7 +4,6 @@
     "dev": "deno run --env --unstable-cron src/main.ts",
     "test": "deno run -A npm:vitest run",
     "lint": "deno lint",
-    "check": "deno check",
     "format": "deno fmt",
     "typecheck": "deno check src/**/*.ts",
     "db-gen": "deno --env -A --node-modules-dir npm:drizzle-kit pull"

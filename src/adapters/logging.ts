@@ -1,5 +1,3 @@
-// deno-lint-ignore-file no-explicit-any
-/** biome-ignore-all lint/suspicious/noExplicitAny: just passing along the original console log type */
 import { Axiom } from "@axiomhq/js";
 import { env } from "../env.ts";
 
@@ -7,13 +5,13 @@ const AXIOM_DATASET_NAME = "card-herdier";
 
 const axiom = new Axiom({ token: env.AXIOM_TOKEN });
 
-const formatMessage = (...data: any[]) =>
-  data.map((d) => {
-    if (typeof d !== "object") return String(d);
+const formatMessage = (...data: unknown[]) =>
+  data.map((logArgument) => {
+    if (typeof logArgument !== "object") return String(logArgument);
 
-    if (Error.isError(d)) return d.stack ?? d.message;
+    if (Error.isError(logArgument)) return logArgument.stack ?? logArgument.message;
 
-    return JSON.stringify(d);
+    return JSON.stringify(logArgument);
   }).join(" ");
 
 const logToAxiom = (level: "error" | "warn" | "info", message: string) => {
@@ -22,21 +20,21 @@ const logToAxiom = (level: "error" | "warn" | "info", message: string) => {
   axiom.ingest(AXIOM_DATASET_NAME, [{ level, message, timestamp: new Date().toISOString() }]);
 };
 
-const error = (...data: any[]) => {
+const error = (...data: unknown[]) => {
   const message = formatMessage(...data);
 
   console.log(`%cERROR: ${message}`, "color: red");
   logToAxiom("error", message);
 };
 
-const info = (...data: any[]) => {
+const info = (...data: unknown[]) => {
   const message = formatMessage(...data);
 
   console.log(`INFO: ${message}`);
   logToAxiom("info", message);
 };
 
-const warn = (...data: any[]) => {
+const warn = (...data: unknown[]) => {
   const message = formatMessage(...data);
 
   console.log(`%cWARN: ${message}`, "color: orange");

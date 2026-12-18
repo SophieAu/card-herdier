@@ -10,7 +10,7 @@ vi.mock("./adapters/logging.ts", () => ({
 }));
 vi.mock("./email.ts", () => ({ sendNotificationEmail: vi.fn() }));
 vi.mock("./cards.ts", () => ({
-  loadFollowedPokemon: vi.fn(),
+  loadTrackedPokemon: vi.fn(),
   getAllCards: vi.fn(),
   loadKnownCardAppearances: vi.fn(),
   getNewCardsPerPokemon: vi.fn(),
@@ -36,7 +36,7 @@ const nonTCGPCards = [{ pokemon: pikachu, cardId: "sv1-1", card: { id: "sv1-1" }
 const knownAppearances = [{ pokemonId: 2, cardId: "sv1-1" }];
 
 const mockHappyPath = () => {
-  vi.mocked(cards.loadFollowedPokemon).mockResolvedValue([pikachu]);
+  vi.mocked(cards.loadTrackedPokemon).mockResolvedValue([pikachu]);
   vi.mocked(cards.getAllCards).mockResolvedValue(fetchedCards);
   vi.mocked(cards.loadKnownCardAppearances).mockResolvedValue(knownAppearances);
   vi.mocked(cards.getNewCardsPerPokemon).mockReturnValue(newCards);
@@ -51,25 +51,6 @@ beforeEach(() => {
 });
 
 describe("checkForNewPokemonCardReleases", () => {
-  it("stops when no pokemon are followed", async () => {
-    vi.mocked(cards.loadFollowedPokemon).mockResolvedValue([]);
-
-    await checkForNewPokemonCardReleases();
-
-    expect(cards.getAllCards).not.toHaveBeenCalled();
-    expect(sendNotificationEmail).not.toHaveBeenCalled();
-  });
-
-  it("stops when no cards are fetched from the API", async () => {
-    vi.mocked(cards.getAllCards).mockResolvedValue([]);
-
-    await checkForNewPokemonCardReleases();
-
-    expect(cards.getAllCards).toHaveBeenCalledWith([pikachu]);
-    expect(cards.loadKnownCardAppearances).not.toHaveBeenCalled();
-    expect(sendNotificationEmail).not.toHaveBeenCalled();
-  });
-
   it("stops when known card appearances could not be loaded", async () => {
     vi.mocked(cards.loadKnownCardAppearances).mockResolvedValue(undefined);
 

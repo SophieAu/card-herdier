@@ -19,16 +19,16 @@ export const sendNotificationEmail = async (
     await sendEmail(EMAIL_SUBJECT, body);
     wasEmailSentSuccessfully = true;
   } catch (error) {
-    logger.error("Failed to send email: ", error);
+    logger.error("Failed to send email:", error);
   }
 
   try {
     await db.logNotificationEmail({ attemptedAt: new Date(), emailBody: body, success: wasEmailSentSuccessfully });
   } catch (error) {
     if (wasEmailSentSuccessfully) {
-      logger.error("Failed to log notification email but email was sent: ", error);
+      logger.error("Failed to log notification email but email was sent:", error);
     } else {
-      logger.error("Failed to log failed notification email: ", error);
+      logger.error("Failed to log failed notification email:", error);
     }
   }
 };
@@ -45,6 +45,6 @@ export const buildBody = (newCards: SingleCardForPokemon[], showSaveWarning: boo
     return acc + line;
   }, "");
 
-  return `<p>Heya!</p><p>New Pokémon cards have been released:<ul>${newCardString}</ul></p>` +
+  return `<p>Heya!</p><p>New Pokémon cards have been released:</p><ul>${newCardString}</ul>` +
     (showSaveWarning ? SAVE_WARNING : "");
 };

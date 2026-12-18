@@ -8,7 +8,7 @@ const EnvSchema = z.object({
   RESEND_API_KEY: z.string(),
   EMAIL_RECIPIENT: z.email(),
   AXIOM_TOKEN: z.string(),
-  IS_PRODUCTION: z.literal("true").optional().transform((v) => v === "true"),
+  IS_PRODUCTION: z.literal("true").optional().transform((value) => value === "true"),
 });
 
 export const env = EnvSchema.parse(Deno.env.toObject());

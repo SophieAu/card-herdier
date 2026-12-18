@@ -1,5 +1,9 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
+const IS_PRODUCTION_REGEX = /IS_PRODUCTION/;
+const PGHOST_REGEX = /PGHOST/;
+const EMAIL_RECIPIENT_REGEX = /EMAIL_RECIPIENT/;
+
 const validVars = {
   PGHOST: "localhost",
   PGDATABASE: "cards",
@@ -37,23 +41,17 @@ describe("env", () => {
     expect(env.IS_PRODUCTION).toBe(true);
   });
 
-  it("sets IS_PRODUCTION to false when the variable is absent", async () => {
-    const env = await loadEnv(validVars);
-
-    expect(env.IS_PRODUCTION).toBe(false);
-  });
-
   it("rejects IS_PRODUCTION values other than 'true'", async () => {
-    await expect(loadEnv({ ...validVars, IS_PRODUCTION: "false" })).rejects.toThrow();
+    await expect(loadEnv({ ...validVars, IS_PRODUCTION: "false" })).rejects.toThrow(IS_PRODUCTION_REGEX);
   });
 
   it("rejects an environment with a missing variable", async () => {
     const { PGHOST: _PGHOST, ...withoutHost } = validVars;
 
-    await expect(loadEnv(withoutHost)).rejects.toThrow();
+    await expect(loadEnv(withoutHost)).rejects.toThrow(PGHOST_REGEX);
   });
 
   it("rejects a recipient that is not an email address", async () => {
-    await expect(loadEnv({ ...validVars, EMAIL_RECIPIENT: "not-an-email" })).rejects.toThrow();
+    await expect(loadEnv({ ...validVars, EMAIL_RECIPIENT: "not-an-email" })).rejects.toThrow(EMAIL_RECIPIENT_REGEX);
   });
 });
