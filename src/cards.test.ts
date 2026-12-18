@@ -65,14 +65,11 @@ describe("loadTrackedPokemon", () => {
     expect(logger.warn).toHaveBeenCalledWith("No Pokemon tracked");
   });
 
-  it("logs the error and returns an empty list when the db call fails", async () => {
+  it("throws when the db call fails", async () => {
     const dbError = new Error("connection refused");
     vi.mocked(db.getAllTrackedPokemon).mockRejectedValue(dbError);
 
-    const result = await loadTrackedPokemon();
-
-    expect(result).toEqual([]);
-    expect(logger.error).toHaveBeenCalledWith(dbError);
+    await expect(loadTrackedPokemon()).rejects.toBe(dbError);
   });
 });
 
@@ -164,14 +161,11 @@ describe("loadKnownCardAppearances", () => {
     expect(result).toEqual([{ pokemonId: 1, cardId: "sv1-1" }, { pokemonId: 2, cardId: "sv1-1" }]);
   });
 
-  it("logs the error and returns undefined when the db call fails", async () => {
+  it("throws when the db call fails", async () => {
     const dbError = new Error("connection refused");
     vi.mocked(db.getAllCardAppearances).mockRejectedValue(dbError);
 
-    const result = await loadKnownCardAppearances();
-
-    expect(result).toBeUndefined();
-    expect(logger.error).toHaveBeenCalledWith("Known Cards could not be loaded:", dbError);
+    await expect(loadKnownCardAppearances()).rejects.toBe(dbError);
   });
 });
 

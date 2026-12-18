@@ -11,17 +11,12 @@ import type {
 } from "./types.ts";
 
 export const loadTrackedPokemon = async () => {
-  try {
-    const pokemon = await db.getAllTrackedPokemon();
-    if (!pokemon.length) {
-      logger.warn("No Pokemon tracked");
-    }
-
-    return pokemon;
-  } catch (e: unknown) {
-    logger.error(e);
-    return [];
+  const pokemon = await db.getAllTrackedPokemon();
+  if (!pokemon.length) {
+    logger.warn("No Pokemon tracked");
   }
+
+  return pokemon;
 };
 
 export const getAllCards = async (pokemon: TrackedPokemon[]) => {
@@ -65,12 +60,7 @@ const getAllCardsForPokemon = async (pokemon: TrackedPokemon) => {
 };
 
 export const loadKnownCardAppearances = async () => {
-  try {
-    return await db.getAllCardAppearances();
-  } catch (e: unknown) {
-    logger.error("Known Cards could not be loaded:", e);
-    return;
-  }
+  return await db.getAllCardAppearances();
 };
 
 export const getNewCardsPerPokemon = (

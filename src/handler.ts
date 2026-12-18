@@ -20,7 +20,6 @@ export const checkForNewPokemonCardReleases = async () => {
 
   // 3. check fetched pokemon/card pairs against the ones already seen in db
   const knownAppearances = await loadKnownCardAppearances();
-  if (!knownAppearances) return;
   const newCards = getNewCardsPerPokemon(knownAppearances, allAvailableCards);
 
   // 4. get extended info on those new cards

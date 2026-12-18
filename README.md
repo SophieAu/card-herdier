@@ -186,7 +186,7 @@ To keep Card Herdier running smoothly, perform these checks monthly:
 
 **Functionality & Monitoring:**
 
-- [ ] Check Axiom dashboard - has the cron run successfully each day? (you should have gotten an email if not)
+- [ ] Check Axiom dashboard - has the cron run successfully each day? (a failed run logs `CRON FAILED`, which Axiom alerts you about)
 - [ ] Check `notification_email_log` table - any failed email sends?
 - [ ] Verify you're receiving emails when new cards release
 - [ ] Check Deno Deploy dashboard - any errors or warnings?
@@ -215,6 +215,7 @@ To keep Card Herdier running smoothly, perform these checks monthly:
 - Deno Deploy (new platform) keeps logs for 1 year, but Axiom provides better querying and monitoring
 - New cards are only saved once - you won't get duplicate notifications
 - TCG Pocket exclusive sets are filtered out automatically
+- If the database can't be read, the run stops and logs `CRON FAILED` - no email goes out
 - If database insertion fails, you'll get a warning in the email but the job will continue
 - Email send attempts (both success and failure) are logged to the database
 - The cron runs in production timeline only to prevent double executions

@@ -51,12 +51,11 @@ beforeEach(() => {
 });
 
 describe("checkForNewPokemonCardReleases", () => {
-  it("stops when known card appearances could not be loaded", async () => {
-    vi.mocked(cards.loadKnownCardAppearances).mockResolvedValue(undefined);
+  it("lets a db failure through and sends no email", async () => {
+    const dbError = new Error("connection refused");
+    vi.mocked(cards.loadKnownCardAppearances).mockRejectedValue(dbError);
 
-    await checkForNewPokemonCardReleases();
-
-    expect(cards.getNewCardsPerPokemon).not.toHaveBeenCalled();
+    await expect(checkForNewPokemonCardReleases()).rejects.toBe(dbError);
     expect(sendNotificationEmail).not.toHaveBeenCalled();
   });
 
