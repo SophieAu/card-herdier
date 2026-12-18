@@ -6,6 +6,7 @@
     "npm:@axiomhq/js@2": "2.0.0",
     "npm:@tcgdex/sdk@^2.9.0": "2.9.0",
     "npm:@types/pg@^8.23.1": "8.23.1",
+    "npm:drizzle-kit@*": "0.31.11",
     "npm:drizzle-kit@~0.31.11": "0.31.11",
     "npm:drizzle-orm@~0.45.4": "0.45.4_@types+pg@8.23.1_pg@8.23.1",
     "npm:pg@^8.23.1": "8.23.1",
