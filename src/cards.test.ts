@@ -5,7 +5,7 @@ import {
   getFullNewCards,
   getNewCardsPerPokemon,
   loadFollowedPokemon,
-  loadKnownCardIds,
+  loadKnownCardAppearances,
   saveNewCards,
 } from "./cards.ts";
 import * as tcgApi from "./adapters/api.ts";
@@ -20,8 +20,9 @@ vi.mock("./adapters/api.ts", () => ({
 }));
 vi.mock("./adapters/db.ts", () => ({
   getAllTrackedPokemon: vi.fn(),
-  getAllCards: vi.fn(),
+  getAllCardAppearances: vi.fn(),
   insertCards: vi.fn(),
+  insertCardAppearances: vi.fn(),
   logNotificationEmail: vi.fn(),
 }));
 vi.mock("./adapters/logging.ts", () => ({
@@ -121,19 +122,22 @@ describe("getAllCards", () => {
   });
 });
 
-describe("loadKnownCardIds", () => {
-  it("returns the known card ids", async () => {
-    vi.mocked(db.getAllCards).mockResolvedValue([{ cardId: "sv1-1" }, { cardId: "sv1-2" }]);
+describe("loadKnownCardAppearances", () => {
+  it("returns the known pokemon and card pairs", async () => {
+    vi.mocked(db.getAllCardAppearances).mockResolvedValue([
+      { pokemonId: 1, cardId: "sv1-1" },
+      { pokemonId: 2, cardId: "sv1-1" },
+    ]);
 
-    const result = await loadKnownCardIds();
+    const result = await loadKnownCardAppearances();
 
-    expect(result).toEqual(["sv1-1", "sv1-2"]);
+    expect(result).toEqual([{ pokemonId: 1, cardId: "sv1-1" }, { pokemonId: 2, cardId: "sv1-1" }]);
   });
 
   it("logs the error and returns undefined when the db call fails", async () => {
-    vi.mocked(db.getAllCards).mockRejectedValue(new Error("connection refused"));
+    vi.mocked(db.getAllCardAppearances).mockRejectedValue(new Error("connection refused"));
 
-    const result = await loadKnownCardIds();
+    const result = await loadKnownCardAppearances();
 
     expect(result).toBeUndefined();
     expect(logger.error).toHaveBeenCalledWith("Known Cards could not be loaded: connection refused");
@@ -141,12 +145,12 @@ describe("loadKnownCardIds", () => {
 });
 
 describe("getNewCardsPerPokemon", () => {
-  it("returns only cards not in knownCards", () => {
+  it("returns only cards the pokemon has not been seen on", () => {
     const allCards: CardResumesForPokemon[] = [
       { pokemon: pikachu, cardResumes: [makeCardResume("sv1-1"), makeCardResume("sv1-2")] },
     ];
 
-    const result = getNewCardsPerPokemon(["sv1-1"], allCards);
+    const result = getNewCardsPerPokemon([{ pokemonId: pikachu.id, cardId: "sv1-1" }], allCards);
 
     expect(result).toEqual([{ pokemon: pikachu, cardResumes: [makeCardResume("sv1-2")] }]);
   });
@@ -157,12 +161,23 @@ describe("getNewCardsPerPokemon", () => {
       { pokemon: eevee, cardResumes: [makeCardResume("sv2-1")] },
     ];
 
-    const result = getNewCardsPerPokemon(["sv1-1"], allCards);
+    const result = getNewCardsPerPokemon([{ pokemonId: pikachu.id, cardId: "sv1-1" }], allCards);
 
     expect(result).toEqual([{ pokemon: eevee, cardResumes: [makeCardResume("sv2-1")] }]);
   });
 
-  it("returns all cards when knownCards is empty", () => {
+  it("keeps a card as new for a pokemon when only another pokemon was seen on it", () => {
+    const allCards: CardResumesForPokemon[] = [
+      { pokemon: pikachu, cardResumes: [makeCardResume("sv1-1")] },
+      { pokemon: eevee, cardResumes: [makeCardResume("sv1-1")] },
+    ];
+
+    const result = getNewCardsPerPokemon([{ pokemonId: pikachu.id, cardId: "sv1-1" }], allCards);
+
+    expect(result).toEqual([{ pokemon: eevee, cardResumes: [makeCardResume("sv1-1")] }]);
+  });
+
+  it("returns all cards when nothing is known", () => {
     const allCards: CardResumesForPokemon[] = [
       { pokemon: pikachu, cardResumes: [makeCardResume("sv1-1")] },
     ];
@@ -173,7 +188,7 @@ describe("getNewCardsPerPokemon", () => {
   });
 
   it("returns empty when allCards is empty", () => {
-    expect(getNewCardsPerPokemon(["sv1-1"], [])).toEqual([]);
+    expect(getNewCardsPerPokemon([{ pokemonId: pikachu.id, cardId: "sv1-1" }], [])).toEqual([]);
   });
 });
 
@@ -269,22 +284,27 @@ describe("saveNewCards", () => {
     const result = await saveNewCards([newCard]);
 
     expect(result).toBe(true);
-    expect(db.insertCards).toHaveBeenCalledWith({
-      pokemonId: 1,
-      cardId: "sv1-1",
-      cardInfo: makeCard("sv1-1"),
-    });
+    expect(db.insertCards).toHaveBeenCalledWith({ cardId: "sv1-1", cardInfo: makeCard("sv1-1") });
   });
 
-  it("spreads multiple cards into the insert", async () => {
-    const secondCard: SingleCardForPokemon = { pokemon: eevee, cardId: "sv2-1", card: makeCard("sv2-1") };
+  it("inserts which pokemon each new card was seen on", async () => {
+    const sameCardForEevee: SingleCardForPokemon = { pokemon: eevee, cardId: "sv1-1", card: makeCard("sv1-1") };
 
-    await saveNewCards([newCard, secondCard]);
+    await saveNewCards([newCard, sameCardForEevee]);
 
-    expect(db.insertCards).toHaveBeenCalledWith(
-      { pokemonId: 1, cardId: "sv1-1", cardInfo: makeCard("sv1-1") },
-      { pokemonId: 2, cardId: "sv2-1", cardInfo: makeCard("sv2-1") },
+    expect(db.insertCardAppearances).toHaveBeenCalledWith(
+      { pokemonId: 1, cardId: "sv1-1" },
+      { pokemonId: 2, cardId: "sv1-1" },
     );
+  });
+
+  it("logs the error and returns false when the appearances insert fails", async () => {
+    vi.mocked(db.insertCardAppearances).mockRejectedValue(new Error("insert failed"));
+
+    const result = await saveNewCards([newCard]);
+
+    expect(result).toBe(false);
+    expect(logger.error).toHaveBeenCalledWith("Cards could not (all) be saved: insert failed");
   });
 
   it("logs the error and returns false when the insert fails", async () => {

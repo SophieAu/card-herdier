@@ -1,13 +1,21 @@
 import { relations } from "drizzle-orm/relations";
-import { pokemonCards, trackedPokemon } from "./schema.ts";
+import { pokemonCardAppearances, pokemonCards, trackedPokemon } from "./schema.ts";
 
-export const pokemonCardsRelations = relations(pokemonCards, ({ one }) => ({
+export const pokemonCardAppearancesRelations = relations(pokemonCardAppearances, ({ one }) => ({
   trackedPokemon: one(trackedPokemon, {
-    fields: [pokemonCards.pokemonId],
+    fields: [pokemonCardAppearances.pokemonId],
     references: [trackedPokemon.id],
+  }),
+  pokemonCard: one(pokemonCards, {
+    fields: [pokemonCardAppearances.cardId],
+    references: [pokemonCards.cardId],
   }),
 }));
 
 export const trackedPokemonRelations = relations(trackedPokemon, ({ many }) => ({
-  pokemonCards: many(pokemonCards),
+  pokemonCardAppearances: many(pokemonCardAppearances),
+}));
+
+export const pokemonCardsRelations = relations(pokemonCards, ({ many }) => ({
+  pokemonCardAppearances: many(pokemonCardAppearances),
 }));

@@ -17,7 +17,7 @@ Deno.test("getNewCardsPerPokemon - returns only cards not in knownCards", () => 
     { pokemon: pikachu, cardResumes: [makeCardResume("sv1-1"), makeCardResume("sv1-2"), makeCardResume("sv1-3")] },
   ];
 
-  const result = getNewCardsPerPokemon(["sv1-1"], allPikachuCards);
+  const result = getNewCardsPerPokemon([{ pokemonId: 1, cardId: "sv1-1" }], allPikachuCards);
 
   assertEquals(result.length, 1);
   assertEquals(result[0].cardResumes.map((c) => c.id), ["sv1-2", "sv1-3"]);
@@ -29,7 +29,10 @@ Deno.test("getNewCardsPerPokemon - omits pokemon entirely when all their cards a
     { pokemon: pikachu, cardResumes: [makeCardResume("sv1-1"), makeCardResume("sv1-2")] },
   ];
 
-  const result = getNewCardsPerPokemon(["sv1-1", "sv1-2"], allPikachuCards);
+  const result = getNewCardsPerPokemon(
+    [{ pokemonId: 1, cardId: "sv1-1" }, { pokemonId: 1, cardId: "sv1-2" }],
+    allPikachuCards,
+  );
 
   assertEquals(result.length, 0);
 });
@@ -50,7 +53,7 @@ Deno.test("getNewCardsPerPokemon - returns all cards when knownCards is empty", 
 });
 
 Deno.test("getNewCardsPerPokemon - returns empty when allCards is empty", () => {
-  const result = getNewCardsPerPokemon(["sv1-1"], []);
+  const result = getNewCardsPerPokemon([{ pokemonId: 1, cardId: "sv1-1" }], []);
 
   assertEquals(result, []);
 });

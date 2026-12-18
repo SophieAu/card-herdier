@@ -56,11 +56,9 @@ const getAllCardsForPokemon = async (pokemon: TrackedPokemon) => {
   return { pokemon, cardResumes: await tcgApi.getAllCardsForPokemon(pokemon.name) } as CardResumesForPokemon;
 };
 
-export const loadKnownCardIds = async () => {
+export const loadKnownCardAppearances = async () => {
   try {
-    const knownCards = await db.getAllCards();
-
-    return knownCards.map(({ cardId }) => cardId);
+    return await db.getAllCardAppearances();
   } catch (e: unknown) {
     logger.error(`Known Cards could not be loaded: ${(e as Error).message}`);
     return;
@@ -68,13 +66,13 @@ export const loadKnownCardIds = async () => {
 };
 
 export const getNewCardsPerPokemon = (
-  knownCards: string[],
+  knownAppearances: CardAppearance[],
   allCardsByPokemon: CardResumesForPokemon[],
 ) => {
-  const knownCardSet = new Set(knownCards);
-
   return allCardsByPokemon.reduce((acc, { pokemon, cardResumes }) => {
-    const newCards = cardResumes.filter((card) => !knownCardSet.has(card.id));
+    const newCards = cardResumes.filter((card) =>
+      !knownAppearances.some(({ pokemonId, cardId }) => pokemonId === pokemon.id && cardId === card.id)
+    );
     if (!newCards.length) return acc;
 
     acc.push({ pokemon, cardResumes: newCards });
@@ -128,13 +126,14 @@ export const saveNewCards = async (newCards: SingleCardForPokemon[]) => {
       const { sdk: _sdk, ...cardInfo } = newCard.card as ExtendedCard;
 
       return ({
-        pokemonId: newCard.pokemon.id,
         cardId: newCard.cardId,
         cardInfo: cardInfo,
       } as SeenCard);
     });
+    const newAppearances = newCards.map(({ pokemon, cardId }) => ({ pokemonId: pokemon.id, cardId }));
 
     await db.insertCards(...cleanInsert);
+    await db.insertCardAppearances(...newAppearances);
     return true;
   } catch (e: unknown) {
     logger.error(`Cards could not (all) be saved: ${(e as Error).message}`);

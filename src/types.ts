@@ -1,5 +1,5 @@
 import type * as tcgApi from "@tcgdex/sdk";
-import type { DBCard, DBTrackedPokemon } from "./adapters/db.ts";
+import type { DBCard, DBCardAppearance, DBTrackedPokemon } from "./adapters/db.ts";
 
 export type CardResumesForPokemon = { pokemon: DBTrackedPokemon; cardResumes: tcgApi.CardResume[] };
 export type SingleCardResumeForPokemon = { pokemon: DBTrackedPokemon; cardResume: tcgApi.CardResume };
@@ -8,3 +8,4 @@ export type SingleCardForPokemon = { pokemon: DBTrackedPokemon; cardId: string; 
 export type Card = tcgApi.Card;
 export type TrackedPokemon = DBTrackedPokemon;
 export type SeenCard = DBCard;
+export type CardAppearance = DBCardAppearance;

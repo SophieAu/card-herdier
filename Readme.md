@@ -7,9 +7,9 @@ My personal Pokémon Card tracker. Checks an API, compares to the DB and then se
 1. Runs daily at 7:00 AM (via Deno Cron)
 2. Fetches your list of tracked Pokémon from the database
 3. Queries the Pokémon TCG API (https://tcgdex.dev) for all cards featuring those Pokémon
-4. Filters out cards you've already seen
+4. Filters out cards you've already seen for that Pokémon. A card counts as new once per Pokémon, so a card featuring two tracked Pokémon shows up twice, and a card you've already seen under one Pokémon shows up again when you start tracking another Pokémon on it
 5. Filters out TCG Pocket exclusive sets
-6. Saves new cards to the database
+6. Saves the new cards and which Pokémon they were seen for to the database
 7. Sends you an email with details about the new releases
 
 ## Prerequisites
@@ -58,7 +58,8 @@ deno task db-gen
 The required tables are:
 
 - `tracked_pokemon` - List of Pokémon you want to track
-- `pokemon_cards` - Cards you've already been notified about
+- `pokemon_cards` - Cards you've already been notified about (one row per card)
+- `pokemon_card_appearances` - Which tracked Pokémon each card was seen for (one row per Pokémon and card pair)
 - `notification_email_log` - Log of email attempts (success/failure tracking)
 
 ### Add Pokémon to Track

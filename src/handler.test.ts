@@ -12,7 +12,7 @@ vi.mock("./email.ts", () => ({ sendNotificationEmail: vi.fn() }));
 vi.mock("./cards.ts", () => ({
   loadFollowedPokemon: vi.fn(),
   getAllCards: vi.fn(),
-  loadKnownCardIds: vi.fn(),
+  loadKnownCardAppearances: vi.fn(),
   getNewCardsPerPokemon: vi.fn(),
   getFullNewCards: vi.fn(),
   filterTCGPCards: vi.fn(),
@@ -26,11 +26,12 @@ const fetchedCards = [{ pokemon: pikachu, cardResumes: [cardResume] }] as CardRe
 const newCards = [{ pokemon: pikachu, cardResumes: [cardResume] }] as CardResumesForPokemon[];
 const extendedCards = [{ pokemon: pikachu, cardId: "sv1-1", card: { id: "sv1-1" } }] as SingleCardForPokemon[];
 const nonTCGPCards = [{ pokemon: pikachu, cardId: "sv1-1", card: { id: "sv1-1" } }] as SingleCardForPokemon[];
+const knownAppearances = [{ pokemonId: 2, cardId: "sv1-1" }];
 
 const mockHappyPath = () => {
   vi.mocked(cards.loadFollowedPokemon).mockResolvedValue([pikachu]);
   vi.mocked(cards.getAllCards).mockResolvedValue(fetchedCards);
-  vi.mocked(cards.loadKnownCardIds).mockResolvedValue(["sv0-1"]);
+  vi.mocked(cards.loadKnownCardAppearances).mockResolvedValue(knownAppearances);
   vi.mocked(cards.getNewCardsPerPokemon).mockReturnValue(newCards);
   vi.mocked(cards.getFullNewCards).mockResolvedValue(extendedCards);
   vi.mocked(cards.filterTCGPCards).mockResolvedValue(nonTCGPCards);
@@ -58,12 +59,12 @@ describe("checkForNewPokemonCardReleases", () => {
     await checkForNewPokemonCardReleases();
 
     expect(cards.getAllCards).toHaveBeenCalledWith([pikachu]);
-    expect(cards.loadKnownCardIds).not.toHaveBeenCalled();
+    expect(cards.loadKnownCardAppearances).not.toHaveBeenCalled();
     expect(sendNotificationEmail).not.toHaveBeenCalled();
   });
 
-  it("stops when known card ids could not be loaded", async () => {
-    vi.mocked(cards.loadKnownCardIds).mockResolvedValue(undefined);
+  it("stops when known card appearances could not be loaded", async () => {
+    vi.mocked(cards.loadKnownCardAppearances).mockResolvedValue(undefined);
 
     await checkForNewPokemonCardReleases();
 
@@ -71,8 +72,8 @@ describe("checkForNewPokemonCardReleases", () => {
     expect(sendNotificationEmail).not.toHaveBeenCalled();
   });
 
-  it("continues when known card ids are loaded but empty", async () => {
-    vi.mocked(cards.loadKnownCardIds).mockResolvedValue([]);
+  it("continues when known card appearances are loaded but empty", async () => {
+    vi.mocked(cards.loadKnownCardAppearances).mockResolvedValue([]);
 
     await checkForNewPokemonCardReleases();
 
@@ -95,7 +96,7 @@ describe("checkForNewPokemonCardReleases", () => {
     await checkForNewPokemonCardReleases();
 
     expect(cards.getAllCards).toHaveBeenCalledWith([pikachu]);
-    expect(cards.getNewCardsPerPokemon).toHaveBeenCalledWith(["sv0-1"], fetchedCards);
+    expect(cards.getNewCardsPerPokemon).toHaveBeenCalledWith(knownAppearances, fetchedCards);
     expect(cards.getFullNewCards).toHaveBeenCalledWith(newCards);
     expect(cards.filterTCGPCards).toHaveBeenCalledWith(extendedCards);
     expect(cards.saveNewCards).toHaveBeenCalledWith(nonTCGPCards);
@@ -103,10 +104,10 @@ describe("checkForNewPokemonCardReleases", () => {
     expect(logger.info).toHaveBeenCalledWith("Finished updating card list");
   });
 
-  it("logs how many cards are known and new", async () => {
+  it("logs how many pokemon/card pairs are known and new", async () => {
     await checkForNewPokemonCardReleases();
 
-    expect(logger.info).toHaveBeenCalledWith("1 already seen, 1 new cards to be added");
+    expect(logger.info).toHaveBeenCalledWith("1 Pokémon/card pairs already seen, 1 new pairs to be added");
   });
 
   it("sends the email with a save warning when saving fails", async () => {

@@ -6,6 +6,7 @@ import {
 } from "../../drizzle/relations.ts";
 import {
   notificationEmailLog as notificationEmailLogSchema,
+  pokemonCardAppearances as appearancesSchema,
   pokemonCards as cardsSchema,
   trackedPokemon as pokemonSchema,
 } from "../../drizzle/schema.ts";
@@ -14,6 +15,7 @@ import { logger } from "./logging.ts";
 
 export type DBTrackedPokemon = typeof pokemonSchema.$inferSelect;
 export type DBCard = Omit<typeof cardsSchema.$inferInsert, "createdAt">;
+export type DBCardAppearance = Omit<typeof appearancesSchema.$inferInsert, "createdAt">;
 type NotificationEmailLog = typeof notificationEmailLogSchema.$inferInsert;
 
 const cleanPassword = encodeURIComponent(env.PGPASSWORD);
@@ -29,13 +31,17 @@ const db = drizzle({
 // Get all Pokemon
 export const getAllTrackedPokemon = async () => await db.select().from(pokemonSchema);
 
-// Get all Cards
-export const getAllCards = async () => await db.select({ cardId: cardsSchema.cardId }).from(cardsSchema);
+export const getAllCardAppearances = async () =>
+  await db.select({ pokemonId: appearancesSchema.pokemonId, cardId: appearancesSchema.cardId }).from(appearancesSchema);
 
 // Add new Card
 export const insertCards = async (
   ...newCards: DBCard[]
-) => await db.insert(cardsSchema).values(newCards);
+) => await db.insert(cardsSchema).values(newCards).onConflictDoNothing({ target: cardsSchema.cardId });
+
+export const insertCardAppearances = async (
+  ...newAppearances: DBCardAppearance[]
+) => await db.insert(appearancesSchema).values(newAppearances);
 
 // NOTE: After regenerating the db schema, replace `mode: 'string'` with `mode: 'date'` for the `attempted_at` column
 // This lets us use Date objects instead of ISO strings for timestamps

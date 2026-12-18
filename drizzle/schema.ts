@@ -29,17 +29,37 @@ export const pokemonCards = pgTable("pokemon_cards", {
     maxValue: 2147483647,
     cache: 1,
   }),
-  pokemonId: integer("pokemon_id").notNull(),
   createdAt: timestamp("created_at", { mode: "date" }).defaultNow().notNull(),
   cardId: text("card_id").notNull(),
   cardInfo: jsonb("card_info").notNull(),
 }, (table) => [
+  unique("pokemon_cards_card_id_key").on(table.cardId),
+]);
+
+export const pokemonCardAppearances = pgTable("pokemon_card_appearances", {
+  id: integer().primaryKey().generatedAlwaysAsIdentity({
+    name: "pokemon_card_appearances_id_seq",
+    startWith: 1,
+    increment: 1,
+    minValue: 1,
+    maxValue: 2147483647,
+    cache: 1,
+  }),
+  pokemonId: integer("pokemon_id").notNull(),
+  cardId: text("card_id").notNull(),
+  createdAt: timestamp("created_at", { mode: "date" }).defaultNow().notNull(),
+}, (table) => [
   foreignKey({
     columns: [table.pokemonId],
     foreignColumns: [trackedPokemon.id],
-    name: "tracked_pokemon_id",
+    name: "pokemon_card_appearances_pokemon_id_fkey",
   }).onUpdate("cascade").onDelete("cascade"),
-  unique("pokemon_cards_card_id_key").on(table.cardId),
+  foreignKey({
+    columns: [table.cardId],
+    foreignColumns: [pokemonCards.cardId],
+    name: "pokemon_card_appearances_card_id_fkey",
+  }).onUpdate("cascade").onDelete("cascade"),
+  unique("pokemon_card_appearances_pokemon_id_card_id_key").on(table.pokemonId, table.cardId),
 ]);
 
 export const notificationEmailLog = pgTable("notification_email_log", {

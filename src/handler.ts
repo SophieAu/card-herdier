@@ -6,7 +6,7 @@ import {
   getFullNewCards,
   getNewCardsPerPokemon,
   loadFollowedPokemon,
-  loadKnownCardIds,
+  loadKnownCardAppearances,
   saveNewCards,
 } from "./cards.ts";
 
@@ -17,14 +17,14 @@ export const checkForNewPokemonCardReleases = async () => {
   const followedPokemon = await loadFollowedPokemon();
   if (!followedPokemon.length) return;
 
-  // 2. ping Pokemon API and get all responses that include the pokemon name
-  const fetchedCards = await getAllCards(followedPokemon);
-  if (!fetchedCards.length) return;
+  // 2. ping Pokemon API and get all responses that include the pokemon name (TODO: you follow Mew? congrats you now also follow Mewtwo)
+  const allAvailableCards = await getAllCards(followedPokemon);
+  if (!allAvailableCards.length) return;
 
-  // 3. check API ids against ids in "seen card" table in db
-  const knownCardIds = await loadKnownCardIds();
-  if (!knownCardIds) return;
-  const newCards = getNewCardsPerPokemon(knownCardIds, fetchedCards);
+  // 3. check fetched pokemon/card pairs against the ones already seen in db
+  const knownAppearances = await loadKnownCardAppearances();
+  if (!knownAppearances) return;
+  const newCards = getNewCardsPerPokemon(knownAppearances, allAvailableCards);
 
   // 4. get extended info on those new cards
   const newExtendedCards = await getFullNewCards(newCards);
@@ -37,7 +37,7 @@ export const checkForNewPokemonCardReleases = async () => {
     return;
   }
   logger.info(
-    `${knownCardIds.length} already seen, ${newExtendedNonTCGPCards.length} new cards to be added`,
+    `${knownAppearances.length} Pokémon/card pairs already seen, ${newExtendedNonTCGPCards.length} new pairs to be added`,
   );
 
   // 5. add new cards to Database
