@@ -32,13 +32,14 @@ const makePokemon = (id: number, name: string) =>
   ({ id, name, createdAt: new Date(), updatedAt: new Date() }) as TrackedPokemon;
 
 type CardResume = Awaited<ReturnType<typeof tcgApi.getAllCardsForPokemon>>[number];
-const makeCardResume = (id: string) => ({ id, localId: id, name: `Card ${id}` }) as CardResume;
+const makeCardResume = (id: string, name = `Card ${id}`) => ({ id, localId: id, name }) as CardResume;
 
 const makeCard = (id: string, setId = "sv1") =>
   ({ id, localId: id, name: `Card ${id}`, set: { id: setId, name: "Some Set" } }) as Card;
 
 const pikachu = makePokemon(1, "Pikachu");
 const eevee = makePokemon(2, "Eevee");
+const mew = makePokemon(3, "Mew");
 
 beforeEach(() => {
   vi.resetAllMocks();
@@ -78,16 +79,16 @@ describe("loadFollowedPokemon", () => {
 describe("getAllCards", () => {
   it("returns the card resumes per pokemon", async () => {
     vi.mocked(tcgApi.getAllCardsForPokemon)
-      .mockResolvedValueOnce([makeCardResume("sv1-1")])
-      .mockResolvedValueOnce([makeCardResume("sv1-2"), makeCardResume("sv1-3")]);
+      .mockResolvedValueOnce([makeCardResume("sv1-1", "Pikachu")])
+      .mockResolvedValueOnce([makeCardResume("sv1-2", "Eevee"), makeCardResume("sv1-3", "Eevee")]);
 
     const result = await getAllCards([pikachu, eevee]);
 
     expect(tcgApi.getAllCardsForPokemon).toHaveBeenCalledWith("Pikachu");
     expect(tcgApi.getAllCardsForPokemon).toHaveBeenCalledWith("Eevee");
     expect(result).toEqual([
-      { pokemon: pikachu, cardResumes: [makeCardResume("sv1-1")] },
-      { pokemon: eevee, cardResumes: [makeCardResume("sv1-2"), makeCardResume("sv1-3")] },
+      { pokemon: pikachu, cardResumes: [makeCardResume("sv1-1", "Pikachu")] },
+      { pokemon: eevee, cardResumes: [makeCardResume("sv1-2", "Eevee"), makeCardResume("sv1-3", "Eevee")] },
     ]);
   });
 
@@ -95,23 +96,59 @@ describe("getAllCards", () => {
     const apiError = new Error("API is down");
     vi.mocked(tcgApi.getAllCardsForPokemon)
       .mockRejectedValueOnce(apiError)
-      .mockResolvedValueOnce([makeCardResume("sv1-2")]);
+      .mockResolvedValueOnce([makeCardResume("sv1-2", "Eevee")]);
 
     const result = await getAllCards([pikachu, eevee]);
 
     expect(logger.error).toHaveBeenCalledWith(apiError);
-    expect(result).toEqual([{ pokemon: eevee, cardResumes: [makeCardResume("sv1-2")] }]);
+    expect(result).toEqual([{ pokemon: eevee, cardResumes: [makeCardResume("sv1-2", "Eevee")] }]);
   });
 
   it("warns and skips pokemon without any cards", async () => {
     vi.mocked(tcgApi.getAllCardsForPokemon)
       .mockResolvedValueOnce([])
-      .mockResolvedValueOnce([makeCardResume("sv1-2")]);
+      .mockResolvedValueOnce([makeCardResume("sv1-2", "Eevee")]);
 
     const result = await getAllCards([pikachu, eevee]);
 
     expect(logger.warn).toHaveBeenCalledWith("No Cards found for Pikachu");
-    expect(result).toEqual([{ pokemon: eevee, cardResumes: [makeCardResume("sv1-2")] }]);
+    expect(result).toEqual([{ pokemon: eevee, cardResumes: [makeCardResume("sv1-2", "Eevee")] }]);
+  });
+
+  it("skips cards of other pokemon whose name contains the tracked name", async () => {
+    vi.mocked(tcgApi.getAllCardsForPokemon).mockResolvedValue([
+      makeCardResume("sv1-1", "Mew"),
+      makeCardResume("sv1-2", "Mew ex"),
+      makeCardResume("sv1-3", "Mewtwo"),
+      makeCardResume("sv1-4", "Mew & Mewtwo-GX"),
+      makeCardResume("sv1-5", "Ancient Mew"),
+      makeCardResume("sv1-6", "Mewtwo & Mew-GX"),
+      makeCardResume("sv1-7", "Lamew"),
+    ]);
+
+    const result = await getAllCards([mew]);
+
+    expect(result).toEqual([
+      {
+        pokemon: mew,
+        cardResumes: [
+          makeCardResume("sv1-1", "Mew"),
+          makeCardResume("sv1-2", "Mew ex"),
+          makeCardResume("sv1-4", "Mew & Mewtwo-GX"),
+          makeCardResume("sv1-5", "Ancient Mew"),
+          makeCardResume("sv1-6", "Mewtwo & Mew-GX"),
+        ],
+      },
+    ]);
+  });
+
+  it("matches the tracked name regardless of upper and lower case", async () => {
+    const lowercaseMew = makePokemon(3, "mew");
+    vi.mocked(tcgApi.getAllCardsForPokemon).mockResolvedValue([makeCardResume("sv1-1", "Mew ex")]);
+
+    const result = await getAllCards([lowercaseMew]);
+
+    expect(result).toEqual([{ pokemon: lowercaseMew, cardResumes: [makeCardResume("sv1-1", "Mew ex")] }]);
   });
 
   it("returns an empty list when no pokemon are given", async () => {

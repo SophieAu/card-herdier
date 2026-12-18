@@ -52,8 +52,16 @@ const getCard = async (pokemon: TrackedPokemon, cardId: string) => {
   return { pokemon, cardId, card: await tcgApi.getCardById(cardId) } as SingleCardForPokemon;
 };
 
+const isPokemonInCardName = (pokemonName: string, cardName: string) => {
+  return new RegExp(`(?<![\\p{L}\\p{N}])${RegExp.escape(pokemonName)}(?![\\p{L}\\p{N}])`, "iu").test(cardName);
+};
+
 const getAllCardsForPokemon = async (pokemon: TrackedPokemon) => {
-  return { pokemon, cardResumes: await tcgApi.getAllCardsForPokemon(pokemon.name) } as CardResumesForPokemon;
+  const cardResumes = await tcgApi.getAllCardsForPokemon(pokemon.name);
+  // we don't want to match Mewtwo while looking for Mew cards
+  const cardResumesWithoutAccidentalHits = cardResumes.filter(({ name }) => isPokemonInCardName(pokemon.name, name));
+
+  return { pokemon, cardResumes: cardResumesWithoutAccidentalHits } as CardResumesForPokemon;
 };
 
 export const loadKnownCardAppearances = async () => {

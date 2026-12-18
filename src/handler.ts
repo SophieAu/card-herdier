@@ -17,7 +17,7 @@ export const checkForNewPokemonCardReleases = async () => {
   const followedPokemon = await loadFollowedPokemon();
   if (!followedPokemon.length) return;
 
-  // 2. ping Pokemon API and get all responses that include the pokemon name (TODO: you follow Mew? congrats you now also follow Mewtwo)
+  // 2. ping Pokemon API and get all responses that include the pokemon name
   const allAvailableCards = await getAllCards(followedPokemon);
   if (!allAvailableCards.length) return;
 
