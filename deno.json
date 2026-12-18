@@ -2,8 +2,7 @@
   "nodeModulesDir": "auto",
   "tasks": {
     "dev": "deno run --env --unstable-cron src/main.ts",
-    "test": "deno test --allow-env --env=.env.test src/**/*.spec.ts",
-    "test:vitest": "deno run -A npm:vitest run",
+    "test": "deno run -A npm:vitest run",
     "lint": "deno lint",
     "check": "deno check",
     "format": "deno fmt",
@@ -16,7 +15,6 @@
   },
   "imports": {
     "@axiomhq/js": "npm:@axiomhq/js@^2.0.0",
-    "@std/assert": "jsr:@std/assert@^1.0.19",
     "@tcgdex/sdk": "npm:@tcgdex/sdk@^2.9.0",
     "@types/pg": "npm:@types/pg@^8.23.1",
     "drizzle-kit": "npm:drizzle-kit@^0.31.11",
