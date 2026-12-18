@@ -216,6 +216,7 @@ To keep Card Herdier running smoothly, perform these checks monthly:
 - New cards are only saved once - you won't get duplicate notifications
 - TCG Pocket exclusive sets are filtered out automatically
 - If the database can't be read, the run stops and logs `CRON FAILED` - no email goes out
+- The same happens if TCGdex doesn't return the TCG Pocket series, so you never get an email full of Pocket cards
 - If database insertion fails, you'll get a warning in the email but the job will continue
 - Email send attempts (both success and failure) are logged to the database
 - The cron runs in production timeline only to prevent double executions

@@ -1,6 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { getAllCardsForPokemon, getTcgpSets } from "./api.ts";
-import { logger } from "./logging.ts";
 
 const { cardList, serieGet, like, likeQuery } = vi.hoisted(() => ({
   cardList: vi.fn(),
@@ -17,9 +16,6 @@ vi.mock("@tcgdex/sdk", () => ({
     };
   }),
   Query: { create: () => ({ like }) },
-}));
-vi.mock("./logging.ts", () => ({
-  logger: { error: vi.fn(), info: vi.fn(), warn: vi.fn(), flush: vi.fn() },
 }));
 
 beforeEach(() => {
@@ -50,12 +46,9 @@ describe("getTcgpSets", () => {
     expect(result).toEqual(["tcgp1", "tcgp2"]);
   });
 
-  it("warns and returns an empty list when the series is not found", async () => {
+  it("throws when the series is not found", async () => {
     serieGet.mockResolvedValue(undefined);
 
-    const result = await getTcgpSets();
-
-    expect(logger.warn).toHaveBeenCalledWith("TCGP series not found");
-    expect(result).toEqual([]);
+    await expect(getTcgpSets()).rejects.toThrow("TCGP series not found");
   });
 });

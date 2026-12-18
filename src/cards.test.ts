@@ -255,15 +255,6 @@ describe("filterTCGPCards", () => {
 
     expect(result).toEqual([keeper]);
   });
-
-  it("keeps everything when there are no TCGP sets", async () => {
-    vi.mocked(tcgApi.getTcgpSets).mockResolvedValue([]);
-    const cards = [{ pokemon: pikachu, cardId: "sv1-1", card: makeCard("sv1-1") }];
-
-    const result = await filterTCGPCards(cards);
-
-    expect(result).toEqual(cards);
-  });
 });
 
 describe("saveNewCards", () => {

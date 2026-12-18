@@ -1,5 +1,4 @@
 import TCGdex, { Query } from "@tcgdex/sdk";
-import { logger } from "./logging.ts";
 
 const tcgdex = new TCGdex("en");
 
@@ -12,10 +11,7 @@ export const getAllCardsForPokemon = (pokemonName: string) =>
 
 export const getTcgpSets = async () => {
   const series = await tcgdex.serie.get("tcgp");
-  if (!series) {
-    logger.warn("TCGP series not found");
-    return [];
-  }
+  if (!series) throw new Error("TCGP series not found");
 
   return series.sets.map((set) => set.id);
 };
