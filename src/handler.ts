@@ -1,8 +1,8 @@
 import { logger } from "./adapters/logging.ts";
 import { sendNotificationEmail } from "./email.ts";
 import {
-  filterTCGPCards,
-  getAllCards,
+  filterOutTCGPCards,
+  getAllCardResumesPerPokemon,
   getFullNewCards,
   getNewCardsPerPokemon,
   loadKnownCardAppearances,
@@ -16,15 +16,15 @@ export const checkForNewPokemonCardReleases = async () => {
   // 1. ping DB and get all "tracked pokemon"
   const trackedPokemon = await loadTrackedPokemon();
   // 2. ping Pokemon API and get all responses that include the pokemon name
-  const allAvailableCards = await getAllCards(trackedPokemon);
+  const allAvailableCardResumesPerPokemon = await getAllCardResumesPerPokemon(trackedPokemon);
 
   // 3. check fetched pokemon/card pairs against the ones already seen in db
   const knownAppearances = await loadKnownCardAppearances();
-  const newCards = getNewCardsPerPokemon(knownAppearances, allAvailableCards);
+  const newCardResumesPerPokemon = getNewCardsPerPokemon(knownAppearances, allAvailableCardResumesPerPokemon);
 
   // 4. get extended info on those new cards
-  const newExtendedCards = await getFullNewCards(newCards);
-  const newExtendedNonTCGPCards = await filterTCGPCards(newExtendedCards);
+  const newExtendedCards = await getFullNewCards(newCardResumesPerPokemon);
+  const newExtendedNonTCGPCards = await filterOutTCGPCards(newExtendedCards);
 
   // Leave early when there are no new cards
   if (!newExtendedNonTCGPCards.length) {

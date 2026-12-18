@@ -1,15 +1,12 @@
 import { defineConfig } from "drizzle-kit";
-import { env } from "./src/env.ts";
-
-const encodedPassword = encodeURIComponent(env.PGPASSWORD);
-const databaseUrl = `postgresql://${env.PGUSER}:${encodedPassword}@${env.PGHOST}:5432/${env.PGDATABASE}`;
+import { DATABASE_URL } from "./src/env.ts";
 
 export default defineConfig({
   out: "./drizzle",
   schema: "./drizzle/schema.ts",
   dialect: "postgresql",
   dbCredentials: {
-    url: `${databaseUrl}?sslmode=require`,
+    url: `${DATABASE_URL}?sslmode=require`,
     ssl: "require",
   },
 });

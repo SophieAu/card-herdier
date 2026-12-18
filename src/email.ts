@@ -13,19 +13,25 @@ export const sendNotificationEmail = async (
   options: { showSaveWarning: boolean },
 ) => {
   const body = buildBody(newCards, options.showSaveWarning);
+  const wasEmailSent = await trySendingEmail(body);
+  await recordEmailAttempt(body, wasEmailSent);
+};
 
-  let wasEmailSentSuccessfully = false;
+const trySendingEmail = async (body: string) => {
   try {
     await sendEmail(EMAIL_SUBJECT, body);
-    wasEmailSentSuccessfully = true;
+    return true;
   } catch (error) {
     logger.error("Failed to send email:", error);
+    return false;
   }
+};
 
+const recordEmailAttempt = async (body: string, wasEmailSent: boolean) => {
   try {
-    await db.logNotificationEmail({ attemptedAt: new Date(), emailBody: body, success: wasEmailSentSuccessfully });
+    await db.logNotificationEmail({ attemptedAt: new Date(), emailBody: body, success: wasEmailSent });
   } catch (error) {
-    if (wasEmailSentSuccessfully) {
+    if (wasEmailSent) {
       logger.error("Failed to log notification email but email was sent:", error);
     } else {
       logger.error("Failed to log failed notification email:", error);
@@ -33,14 +39,12 @@ export const sendNotificationEmail = async (
   }
 };
 
-export const buildBody = (newCards: SingleCardForPokemon[], showSaveWarning: boolean) => {
-  const imageLink = (imgUrl: string) => ` (<a href="${imgUrl}/high.jpg">image</a>)`;
+const buildBody = (newCards: SingleCardForPokemon[], showSaveWarning: boolean) => {
+  const buildImageLink = (imgUrl: string) => ` (<a href="${imgUrl}/high.jpg">image</a>)`;
 
-  const newCardString = newCards.reduce((acc, c) => {
-    const cardInfo = c.card;
-
-    const imageLine = cardInfo.image ? imageLink(cardInfo.image) : "";
-    const line = `<li>${cardInfo.name} - ${cardInfo.set.name} #${cardInfo.localId}${imageLine}</li>`;
+  const newCardString = newCards.reduce((acc, { card }) => {
+    const imageLink = card.image ? buildImageLink(card.image) : "";
+    const line = `<li>${card.name} - ${card.set.name} #${card.localId}${imageLink}</li>`;
 
     return acc + line;
   }, "");

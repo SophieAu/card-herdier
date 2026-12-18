@@ -11,11 +11,11 @@ vi.mock("./adapters/logging.ts", () => ({
 vi.mock("./email.ts", () => ({ sendNotificationEmail: vi.fn() }));
 vi.mock("./cards.ts", () => ({
   loadTrackedPokemon: vi.fn(),
-  getAllCards: vi.fn(),
+  getAllCardResumesPerPokemon: vi.fn(),
   loadKnownCardAppearances: vi.fn(),
   getNewCardsPerPokemon: vi.fn(),
   getFullNewCards: vi.fn(),
-  filterTCGPCards: vi.fn(),
+  filterOutTCGPCards: vi.fn(),
   saveNewCards: vi.fn(),
 }));
 
@@ -37,11 +37,11 @@ const knownAppearances = [{ pokemonId: 2, cardId: "sv1-1" }];
 
 const mockHappyPath = () => {
   vi.mocked(cards.loadTrackedPokemon).mockResolvedValue([pikachu]);
-  vi.mocked(cards.getAllCards).mockResolvedValue(fetchedCards);
+  vi.mocked(cards.getAllCardResumesPerPokemon).mockResolvedValue(fetchedCards);
   vi.mocked(cards.loadKnownCardAppearances).mockResolvedValue(knownAppearances);
   vi.mocked(cards.getNewCardsPerPokemon).mockReturnValue(newCards);
   vi.mocked(cards.getFullNewCards).mockResolvedValue(extendedCards);
-  vi.mocked(cards.filterTCGPCards).mockResolvedValue(nonTCGPCards);
+  vi.mocked(cards.filterOutTCGPCards).mockResolvedValue(nonTCGPCards);
   vi.mocked(cards.saveNewCards).mockResolvedValue(true);
 };
 
@@ -69,7 +69,7 @@ describe("checkForNewPokemonCardReleases", () => {
   });
 
   it("stops without saving or emailing when there are no new cards", async () => {
-    vi.mocked(cards.filterTCGPCards).mockResolvedValue([]);
+    vi.mocked(cards.filterOutTCGPCards).mockResolvedValue([]);
 
     await checkForNewPokemonCardReleases();
 
@@ -82,10 +82,10 @@ describe("checkForNewPokemonCardReleases", () => {
   it("passes the data through each step on the happy path", async () => {
     await checkForNewPokemonCardReleases();
 
-    expect(cards.getAllCards).toHaveBeenCalledWith([pikachu]);
+    expect(cards.getAllCardResumesPerPokemon).toHaveBeenCalledWith([pikachu]);
     expect(cards.getNewCardsPerPokemon).toHaveBeenCalledWith(knownAppearances, fetchedCards);
     expect(cards.getFullNewCards).toHaveBeenCalledWith(newCards);
-    expect(cards.filterTCGPCards).toHaveBeenCalledWith(extendedCards);
+    expect(cards.filterOutTCGPCards).toHaveBeenCalledWith(extendedCards);
     expect(cards.saveNewCards).toHaveBeenCalledWith(nonTCGPCards);
     expect(sendNotificationEmail).toHaveBeenCalledWith(nonTCGPCards, { showSaveWarning: false });
     expect(logger.info).toHaveBeenCalledWith("Finished updating card list");

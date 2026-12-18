@@ -12,3 +12,6 @@ const EnvSchema = z.object({
 });
 
 export const env = EnvSchema.parse(Deno.env.toObject());
+
+const encodedPassword = encodeURIComponent(env.PGPASSWORD);
+export const DATABASE_URL = `postgresql://${env.PGUSER}:${encodedPassword}@${env.PGHOST}:5432/${env.PGDATABASE}`;

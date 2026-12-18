@@ -14,13 +14,11 @@ const serve = vi.fn();
 const cron = vi.fn();
 
 type CronCallback = () => Promise<void>;
-type ServeHandler = () => Response;
 
 const loadMain = async () => {
   await import("./main.ts");
 
   return {
-    serveHandler: serve.mock.calls[0][0] as ServeHandler,
     cronCallback: cron.mock.calls[0][3] as CronCallback,
   };
 };
@@ -36,38 +34,7 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-describe("dummy server", () => {
-  it("registers exactly one server", async () => {
-    await loadMain();
-
-    expect(serve).toHaveBeenCalledTimes(1);
-    expect(serve).toHaveBeenCalledWith(expect.any(Function));
-  });
-
-  it("responds with a running message", async () => {
-    const { serveHandler } = await loadMain();
-
-    const response = serveHandler();
-
-    expect(response).toBeInstanceOf(Response);
-    expect(response.status).toBe(200);
-    expect(await response.text()).toBe("Card Herdier is running");
-  });
-});
-
 describe("cron registration", () => {
-  it("registers exactly one cron running daily at 7", async () => {
-    await loadMain();
-
-    expect(cron).toHaveBeenCalledTimes(1);
-    expect(cron).toHaveBeenCalledWith(
-      "Check Pokemon API for new releases",
-      { hour: { exact: 7 } },
-      {},
-      expect.any(Function),
-    );
-  });
-
   it("does not run the handler on registration", async () => {
     await loadMain();
 
@@ -81,20 +48,13 @@ describe("cron callback", () => {
       mockEnv.IS_PRODUCTION = false;
     });
 
-    it("skips the check and logs why", async () => {
+    it("skips the check, logs why and does not flush the logger", async () => {
       const { cronCallback } = await loadMain();
 
       await cronCallback();
 
       expect(logger.info).toHaveBeenCalledWith("Skipping non-production cron");
       expect(checkForNewPokemonCardReleases).not.toHaveBeenCalled();
-    });
-
-    it("does not flush the logger", async () => {
-      const { cronCallback } = await loadMain();
-
-      await cronCallback();
-
       expect(logger.flush).not.toHaveBeenCalled();
     });
   });

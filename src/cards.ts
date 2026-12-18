@@ -1,14 +1,7 @@
 import * as tcgApi from "./adapters/api.ts";
 import * as db from "./adapters/db.ts";
 import { logger } from "./adapters/logging.ts";
-import type {
-  Card,
-  CardAppearance,
-  CardResumesForPokemon,
-  SeenCard,
-  SingleCardForPokemon,
-  TrackedPokemon,
-} from "./types.ts";
+import type { Card, CardAppearance, CardResumesForPokemon, SingleCardForPokemon, TrackedPokemon } from "./types.ts";
 
 export const loadTrackedPokemon = async () => {
   const pokemon = await db.getAllTrackedPokemon();
@@ -19,7 +12,7 @@ export const loadTrackedPokemon = async () => {
   return pokemon;
 };
 
-export const getAllCards = async (pokemon: TrackedPokemon[]) => {
+export const getAllCardResumesPerPokemon = async (pokemon: TrackedPokemon[]) => {
   const fetchResults = await Promise.allSettled(
     pokemon.map(getAllCardsForPokemon),
   );
@@ -44,7 +37,7 @@ export const getAllCards = async (pokemon: TrackedPokemon[]) => {
 };
 
 const getCard = async (pokemon: TrackedPokemon, cardId: string) => {
-  return { pokemon, cardId, card: await tcgApi.getCardById(cardId) } as SingleCardForPokemon;
+  return { pokemon, cardId, card: await tcgApi.getCardById(cardId) };
 };
 
 const isPokemonInCardName = (pokemonName: string, cardName: string) => {
@@ -56,7 +49,7 @@ const getAllCardsForPokemon = async (pokemon: TrackedPokemon) => {
   // we don't want to match Mewtwo while looking for Mew cards
   const cardResumesWithoutAccidentalHits = cardResumes.filter(({ name }) => isPokemonInCardName(pokemon.name, name));
 
-  return { pokemon, cardResumes: cardResumesWithoutAccidentalHits } as CardResumesForPokemon;
+  return { pokemon, cardResumes: cardResumesWithoutAccidentalHits };
 };
 
 export const loadKnownCardAppearances = async () => {
@@ -65,22 +58,23 @@ export const loadKnownCardAppearances = async () => {
 
 export const getNewCardsPerPokemon = (
   knownAppearances: CardAppearance[],
-  allCardsByPokemon: CardResumesForPokemon[],
+  allAvailableCardResumesPerPokemon: CardResumesForPokemon[],
 ) => {
-  return allCardsByPokemon.reduce((acc, { pokemon, cardResumes }) => {
-    const newCards = cardResumes.filter((card) =>
-      !knownAppearances.some(({ pokemonId, cardId }) => pokemonId === pokemon.id && cardId === card.id)
-    );
-    if (!newCards.length) return acc;
-
-    acc.push({ pokemon, cardResumes: newCards });
-    return acc;
-  }, [] as CardResumesForPokemon[]);
+  return allAvailableCardResumesPerPokemon
+    .map(({ pokemon, cardResumes }) => ({
+      pokemon,
+      cardResumes: cardResumes.filter((cardResume) =>
+        !knownAppearances.some(({ pokemonId, cardId }) => pokemonId === pokemon.id && cardId === cardResume.id)
+      ),
+    }))
+    .filter(({ cardResumes }) => cardResumes.length > 0);
 };
 
-export const getFullNewCards = async (cards: CardResumesForPokemon[]) => {
+export const getFullNewCards = async (newCardResumesPerPokemon: CardResumesForPokemon[]) => {
   const fetchResults = await Promise.allSettled(
-    cards.flatMap(({ pokemon, cardResumes }) => cardResumes.map((cardResume) => getCard(pokemon, cardResume.id))),
+    newCardResumesPerPokemon.flatMap(({ pokemon, cardResumes }) =>
+      cardResumes.map((cardResume) => getCard(pokemon, cardResume.id))
+    ),
   );
 
   const newCards = fetchResults.reduce((acc, fetchResult) => {
@@ -95,17 +89,17 @@ export const getFullNewCards = async (cards: CardResumesForPokemon[]) => {
       return acc;
     }
 
-    acc.push(fetchResult.value);
+    acc.push({ pokemon, cardId, card });
     return acc;
   }, [] as SingleCardForPokemon[]);
 
   return newCards;
 };
 
-export const filterTCGPCards = async (allNewCards: SingleCardForPokemon[]) => {
+export const filterOutTCGPCards = async (allNewCards: SingleCardForPokemon[]) => {
   const tcgpSets = await tcgApi.getTcgpSets();
 
-  return allNewCards.filter((cardResume) => !tcgpSets.includes(cardResume.card.set.id));
+  return allNewCards.filter((newCard) => !tcgpSets.includes(newCard.card.set.id));
 };
 
 export const saveNewCards = async (newCards: SingleCardForPokemon[]) => {
@@ -115,10 +109,10 @@ export const saveNewCards = async (newCards: SingleCardForPokemon[]) => {
     const seenCards = newCards.map((newCard) => {
       const { sdk: _sdk, ...cardInfo } = newCard.card as ExtendedCard;
 
-      return ({
+      return {
         cardId: newCard.cardId,
         cardInfo,
-      } as SeenCard);
+      };
     });
     const newAppearances = newCards.map(({ pokemon, cardId }) => ({ pokemonId: pokemon.id, cardId }));
 
