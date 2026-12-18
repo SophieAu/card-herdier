@@ -23,7 +23,6 @@ vi.mock("./adapters/db.ts", () => ({
   getAllCardAppearances: vi.fn(),
   insertCards: vi.fn(),
   insertCardAppearances: vi.fn(),
-  logNotificationEmail: vi.fn(),
 }));
 vi.mock("./adapters/logging.ts", () => ({
   logger: { error: vi.fn(), info: vi.fn(), warn: vi.fn(), flush: vi.fn() },
@@ -66,12 +65,13 @@ describe("loadFollowedPokemon", () => {
   });
 
   it("logs the error and returns an empty list when the db call fails", async () => {
-    vi.mocked(db.getAllTrackedPokemon).mockRejectedValue(new Error("connection refused"));
+    const dbError = new Error("connection refused");
+    vi.mocked(db.getAllTrackedPokemon).mockRejectedValue(dbError);
 
     const result = await loadFollowedPokemon();
 
     expect(result).toEqual([]);
-    expect(logger.error).toHaveBeenCalledWith("connection refused");
+    expect(logger.error).toHaveBeenCalledWith(dbError);
   });
 });
 
@@ -135,12 +135,13 @@ describe("loadKnownCardAppearances", () => {
   });
 
   it("logs the error and returns undefined when the db call fails", async () => {
-    vi.mocked(db.getAllCardAppearances).mockRejectedValue(new Error("connection refused"));
+    const dbError = new Error("connection refused");
+    vi.mocked(db.getAllCardAppearances).mockRejectedValue(dbError);
 
     const result = await loadKnownCardAppearances();
 
     expect(result).toBeUndefined();
-    expect(logger.error).toHaveBeenCalledWith("Known Cards could not be loaded: connection refused");
+    expect(logger.error).toHaveBeenCalledWith("Known Cards could not be loaded:", dbError);
   });
 });
 
@@ -299,20 +300,22 @@ describe("saveNewCards", () => {
   });
 
   it("logs the error and returns false when the appearances insert fails", async () => {
-    vi.mocked(db.insertCardAppearances).mockRejectedValue(new Error("insert failed"));
+    const insertError = new Error("insert failed");
+    vi.mocked(db.insertCardAppearances).mockRejectedValue(insertError);
 
     const result = await saveNewCards([newCard]);
 
     expect(result).toBe(false);
-    expect(logger.error).toHaveBeenCalledWith("Cards could not (all) be saved: insert failed");
+    expect(logger.error).toHaveBeenCalledWith("Cards could not (all) be saved:", insertError);
   });
 
   it("logs the error and returns false when the insert fails", async () => {
-    vi.mocked(db.insertCards).mockRejectedValue(new Error("insert failed"));
+    const insertError = new Error("insert failed");
+    vi.mocked(db.insertCards).mockRejectedValue(insertError);
 
     const result = await saveNewCards([newCard]);
 
     expect(result).toBe(false);
-    expect(logger.error).toHaveBeenCalledWith("Cards could not (all) be saved: insert failed");
+    expect(logger.error).toHaveBeenCalledWith("Cards could not (all) be saved:", insertError);
   });
 });

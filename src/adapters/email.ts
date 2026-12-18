@@ -7,10 +7,6 @@ const RECIPIENT = env.EMAIL_RECIPIENT;
 const SENDER = "Card Herdier <newcards@cardherdier.com>";
 
 export const sendEmail = async (subject: string, body: string) => {
-  if (!RECIPIENT) {
-    throw new Error("No email recipient found");
-  }
-
   const { data: _data, error } = await resend.emails.send({
     from: SENDER,
     to: [RECIPIENT],

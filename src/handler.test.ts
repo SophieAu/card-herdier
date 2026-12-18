@@ -22,9 +22,16 @@ vi.mock("./cards.ts", () => ({
 const pikachu = { id: 1, name: "Pikachu", createdAt: new Date(), updatedAt: new Date() } as TrackedPokemon;
 
 const cardResume = { id: "sv1-1", localId: "1", name: "Pikachu" };
-const fetchedCards = [{ pokemon: pikachu, cardResumes: [cardResume] }] as CardResumesForPokemon[];
-const newCards = [{ pokemon: pikachu, cardResumes: [cardResume] }] as CardResumesForPokemon[];
-const extendedCards = [{ pokemon: pikachu, cardId: "sv1-1", card: { id: "sv1-1" } }] as SingleCardForPokemon[];
+const tcgpCardResume = { id: "A1-1", localId: "1", name: "Pikachu" };
+const knownCardResume = { id: "sv1-2", localId: "2", name: "Pikachu" };
+const fetchedCards = [
+  { pokemon: pikachu, cardResumes: [cardResume, tcgpCardResume, knownCardResume] },
+] as CardResumesForPokemon[];
+const newCards = [{ pokemon: pikachu, cardResumes: [cardResume, tcgpCardResume] }] as CardResumesForPokemon[];
+const extendedCards = [
+  { pokemon: pikachu, cardId: "sv1-1", card: { id: "sv1-1" } },
+  { pokemon: pikachu, cardId: "A1-1", card: { id: "A1-1" } },
+] as SingleCardForPokemon[];
 const nonTCGPCards = [{ pokemon: pikachu, cardId: "sv1-1", card: { id: "sv1-1" } }] as SingleCardForPokemon[];
 const knownAppearances = [{ pokemonId: 2, cardId: "sv1-1" }];
 

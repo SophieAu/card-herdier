@@ -19,7 +19,7 @@ Deno.cron(
       logger.info("Checking Pokemon API for new releases");
       await checkForNewPokemonCardReleases();
     } catch (error) {
-      logger.error("CRON FAILED:", error); // This should at least log
+      logger.error("CRON FAILED:", error);
     }
     await logger.flush();
   },

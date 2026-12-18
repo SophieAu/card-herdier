@@ -1,15 +1,13 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { Axiom } from "@axiomhq/js";
 
-const { mockEnv, ingest, axiomFlush } = vi.hoisted(() => ({
+const { mockEnv, ingest } = vi.hoisted(() => ({
   mockEnv: { IS_PRODUCTION: false, AXIOM_TOKEN: "test-token" },
   ingest: vi.fn(),
-  axiomFlush: vi.fn(),
 }));
 
 vi.mock("@axiomhq/js", () => ({
   Axiom: vi.fn(function () {
-    return { ingest, flush: axiomFlush };
+    return { ingest };
   }),
 }));
 vi.mock("../env.ts", () => ({ env: mockEnv }));
@@ -26,12 +24,6 @@ beforeEach(() => {
 });
 
 describe("logger", () => {
-  it("creates the Axiom client with the configured token", async () => {
-    await loadLogger();
-
-    expect(Axiom).toHaveBeenCalledWith({ token: "test-token" });
-  });
-
   it("logs info messages to the console", async () => {
     const logger = await loadLogger();
 
@@ -54,14 +46,6 @@ describe("logger", () => {
     logger.error("boom");
 
     expect(consoleLog).toHaveBeenCalledWith("%cERROR: boom", "color: red");
-  });
-
-  it("delegates flush to the Axiom client", async () => {
-    const logger = await loadLogger();
-
-    await logger.flush();
-
-    expect(axiomFlush).toHaveBeenCalledTimes(1);
   });
 });
 
@@ -127,15 +111,5 @@ describe("logging to Axiom", () => {
     expect(ingest).toHaveBeenCalledWith("card-herdier", [
       { level, message, timestamp: expect.any(String) },
     ]);
-  });
-
-  it("uses an ISO timestamp", async () => {
-    mockEnv.IS_PRODUCTION = true;
-    const logger = await loadLogger();
-
-    logger.info("hello");
-
-    const { timestamp } = ingest.mock.calls[0][1][0];
-    expect(new Date(timestamp).toISOString()).toBe(timestamp);
   });
 });

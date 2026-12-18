@@ -1,22 +1,22 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { getAllCardsForPokemon, getCardById, getTcgpSets } from "./api.ts";
+import { getAllCardsForPokemon, getTcgpSets } from "./api.ts";
 import { logger } from "./logging.ts";
 
-const { cardGet, cardList, serieGet, likeQuery } = vi.hoisted(() => ({
-  cardGet: vi.fn(),
+const { cardList, serieGet, like, likeQuery } = vi.hoisted(() => ({
   cardList: vi.fn(),
   serieGet: vi.fn(),
+  like: vi.fn(),
   likeQuery: { isMockQuery: true },
 }));
 
 vi.mock("@tcgdex/sdk", () => ({
   default: vi.fn(function () {
     return {
-      card: { get: cardGet, list: cardList },
+      card: { list: cardList },
       serie: { get: serieGet },
     };
   }),
-  Query: { create: () => ({ like: vi.fn(() => likeQuery) }) },
+  Query: { create: () => ({ like }) },
 }));
 vi.mock("./logging.ts", () => ({
   logger: { error: vi.fn(), info: vi.fn(), warn: vi.fn(), flush: vi.fn() },
@@ -26,25 +26,15 @@ beforeEach(() => {
   vi.clearAllMocks();
 });
 
-describe("getCardById", () => {
-  it("fetches the card from the sdk", async () => {
-    const card = { id: "sv1-1", name: "Pikachu" };
-    cardGet.mockResolvedValue(card);
-
-    const result = await getCardById("sv1-1");
-
-    expect(cardGet).toHaveBeenCalledWith("sv1-1");
-    expect(result).toBe(card);
-  });
-});
-
 describe("getAllCardsForPokemon", () => {
   it("lists cards with a name query", async () => {
     const cards = [{ id: "sv1-1" }];
+    like.mockReturnValue(likeQuery);
     cardList.mockResolvedValue(cards);
 
     const result = await getAllCardsForPokemon("Pikachu");
 
+    expect(like).toHaveBeenCalledWith("name", "Pikachu");
     expect(cardList).toHaveBeenCalledWith(likeQuery);
     expect(result).toBe(cards);
   });

@@ -19,7 +19,7 @@ export const loadFollowedPokemon = async () => {
 
     return pokemon;
   } catch (e: unknown) {
-    logger.error((e as Error).message);
+    logger.error(e);
     return [];
   }
 };
@@ -60,7 +60,7 @@ export const loadKnownCardAppearances = async () => {
   try {
     return await db.getAllCardAppearances();
   } catch (e: unknown) {
-    logger.error(`Known Cards could not be loaded: ${(e as Error).message}`);
+    logger.error("Known Cards could not be loaded:", e);
     return;
   }
 };
@@ -136,7 +136,7 @@ export const saveNewCards = async (newCards: SingleCardForPokemon[]) => {
     await db.insertCardAppearances(...newAppearances);
     return true;
   } catch (e: unknown) {
-    logger.error(`Cards could not (all) be saved: ${(e as Error).message}`);
+    logger.error("Cards could not (all) be saved:", e);
     return false;
   }
 };
